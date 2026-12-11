@@ -37,6 +37,8 @@
   #sop-library { background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: 8px; }
   .method { border-top: 1px solid var(--line); padding: 8px 0; }
   .method p, .method ol { margin: 6px 0; }
+  .method pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+  .method h4 { margin: 16px 0 4px; }
   .method:target { background: #f4f8ff; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
@@ -78,13 +80,52 @@
       <li>在同一测试集比较动作 MAE、RMSE 及输出 jerk；按相同初始条件比较微调前后的实机成功率和完成时间。</li>
     </ol>
   </details>
-<details id="sop-rtc" class="method"><summary>改良 RTC（动作块实时衔接）</summary>
-    <p>异步推理时，动作块切换出现停顿或跳变。</p>
-    <ol>
-      <li>预热部署机，记录从观测时间轴起点到新动作块可用的耗时。用耗时高分位加调度余量，乘以模型动作频率并向上取整，得到前缀步数 d。</li>
-      <li>核对 checkpoint 支持的前缀长度和训练分布；对齐新旧块时间轴，保留已承诺的前缀。记录版本、动作频率、每块执行步数及超时处理。</li>
-      <li>在相同测试条件下比较原版和改良版的切换迟到率、边界跳变、下发 jerk、任务成功率和完成时间。另测 control 到 state 的跟随延迟。</li>
-    </ol>
+<details id="sop-rtc" class="method"><summary>改良 RTC · YAM 双臂 π0.5 训练、部署与复测</summary>
+    <h4>1. 准备训练数据</h4>
+    <p>在开发机挂载数据、π0.5 基础权重和可写的检查点目录。设置 TASK（任务目录名）、DATASET（输出名称）和 PROMPT（英文任务指令），将成功示教的 MCAP 转为 LeRobot v2.1。</p>
+<pre><code>cd /mnt/workspace/handzero-share/lihangmin/pi05-rtc-training
+
+# 输入：当前任务的成功 MCAP 采集数据。
+# 输出：datasets/lerobot/$DATASET。
+# workers：转换并行数；增大该值会增加 CPU 和内存占用。
+/opt/pi05-venv/bin/python datasets/convert_mcap_to_lerobot.py \
+  --input &quot;datasets/mcap/$TASK/success&quot; \
+  --repo-id &quot;$DATASET&quot; \
+  --task &quot;$PROMPT&quot; \
+  --workers 1</code></pre>
+<p>输出在 <code>datasets/lerobot/$DATASET</code>。按完整 episode 划分训练、验证和测试集，再让 train.yaml 的 dataset 指向训练集。核对 14 维 state/action 的顺序（左臂 6 关节、左夹爪、右臂 6 关节、右夹爪），以及主相机和可选腕相机的字段。</p>
+    <h4>2. 配置前缀并训练</h4>
+<pre><code>cd /mnt/workspace/handzero-share/lihangmin/pi05-rtc-yam-config
+vim train.yaml</code></pre>
+<p>每个新实验使用独立的 experiment 名称。核对 dataset、cameras、base_params 和 checkpoint_root；按实际挂载选择 bos 或 filesystem。原配置使用 4 张 GPU，全局 batch 为 256，训练 30,000 步，每 5,000 步保存一次。</p>
+    <pre><code>action_horizon: 50
+rtc_prefix_length: null
+rtc_prefix_probabilities: [0.025, 0.025, 0.10, 0.65, 0.20]</code></pre>
+    <p>列表下标是已知前缀长度 d。本例 65% 的样本给定前 3 个动作点，20% 给定前 4 个点，损失只计算前缀之后的动作。固定长度实验可指定 rtc_prefix_length；关闭前缀训练时两项都设为 null。训练分布应覆盖计划部署的 d。</p>
+<pre><code># 检查轨迹数、任务指令、动作块、RTC 配置与保存目录
+bash run.sh check
+
+# 检查通过后启动训练
+log=&quot;train-$(date +%Y%m%d-%H%M%S).log&quot;
+nohup bash run.sh train &gt; &quot;$log&quot; 2&gt;&amp;1 &lt; /dev/null &amp;
+tail -f &quot;$log&quot;</code></pre>
+<p>检查输出中的轨迹数、任务指令、动作块、RTC 配置和保存目录。训练会先计算归一化统计；日志出现 Step 和 loss 后可确认已开始更新。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcniqSTQwCtGRQAfjABjKSyje">飞书原文 · 完整 train.yaml 与启动命令</a></p>
+<h4>3. 加载检查点，启动异步推理</h4>
+    <p>从 <code>&lt;checkpoint_root&gt;/pi05_yam/&lt;experiment&gt;/</code> 选择经验证的检查点，连同该实验的 assets 归一化统计和 <code>runs/&lt;experiment&gt;/effective.yaml</code> 交给推理端。将下方工程目录和检查点替换为部署机实际路径。</p>
+<pre><code>cd /home/ziyu/ziyu/Project/RhOSPolicy
+
+bash scripts/pi05_rtc serve \
+  --checkpoint &quot;模型checkpoint文件夹的完整路径&quot;</code></pre>
+<p>核对相机映射、动作维度和反归一化。使用前缀训练的 checkpoint 时，在支持该模式的测评工作台选「异步推理 + 训练 RTC」。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcnFlIAJBlwBPrSKtBVjfF6mg">飞书原文 · 启动客户端</a></p>
+<p>预热后测量从观测时间轴起点到新块可供切换的耗时。用高分位耗时加调度余量作为预算，按 <code>d = ceil(预算秒数 × 动作频率)</code> 取整。原执行器以 30 Hz 预测 50 点，每块执行 15 步，固定 d=4，覆盖约 133 ms；错过切换期限会拒绝新块并要求 SAFE_HOLD。部署前核对执行器版本，另行记录 control 到 state 的跟随延迟。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnlBX7HCuR1ln1juoGIxjNLf">飞书原文 · delay 与超时处理</a></p>
+<h4>4. 复现离线动作块对照</h4>
+    <p>使用原文另录的 episode 0，保存每次推理的原始动作块。首块取 <code>[0:15]</code>，后续跳过已知的 4 点前缀，取 <code>[4:19]</code>，按 30 Hz 拼接。历史 checkpoint 使用了当时全部示范；另录的这一条只用于离线检查。</p>
+    <p>用同一份原始输出比较原始、仅重叠、仅拟合和两项组合。原文使用 K=8，对同一执行时刻的重叠预测按 w=(k+1)/(K+1) 融合；逐块拟合取 λ=5，惩罚项使用未除以 Δt³ 的三阶差分。保持已承诺前缀。复算右臂 J2 时去掉前 2 秒，保持 30 Hz，分别统计块内和边界 jerk。</p>
+<p><a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnVLnViMsCbPMvvsVLxoB18E">飞书原文 · 重叠权重与拟合参数</a></p>
+<h4>5. 实机运行与归档</h4>
+    <p>固定任务、参考摆放、回合数和结束条件，分别运行原版与修改后 RTC。每轮在工作台核对 checkpoint 和模式，结束后回放并标记成败，保存评分后下载整轮包。记录成功数／尝试数，统一完成时间的起止条件；工作台的动作执行时长与整轮 wall_time_seconds 分列。</p>
+    <p>从 inference.jsonl 取模型输出，从 execution.jsonl 核对执行记录，关联关节记录核对实际下发和反馈。按时间戳对齐，用同类下发指令分别计算块边界和整段 jerk。历史表中块边界 jerk RMS 从 390.08 降到 64.76（−83.40%），整段从 175.20 降到 110.93（−36.68%）。这些数值用于核对该次实验。</p>
+    <p><a href="https://scnwi7b7vg8i.feishu.cn/docx/BD6Yd1VfyoYwc4xu8PecUvGfnMb">飞书原文 · 工作台操作与归档字段</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">原版与修改后 RTC 指标表</a></p>
   </details>
 <details id="sop-rl" class="method"><summary>RL 后训练（以 RECAP 为例）</summary>
     <p>SFT 策略已可运行，已有成功、失败和人工接管轨迹。</p>
