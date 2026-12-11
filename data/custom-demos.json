@@ -3,5 +3,25 @@
     "id": "local-6a1c2f0e-3b5d-4c7a-9e21-7d4f0b8a1c55",
     "name": "双臂垃圾分拣",
     "descriptionZh": "用 garbage-sorting-clean-build Skill 配合工具包（工位配置、模型、底层 SDK、录制 RGB-D 样例），让 Codex 在空工程中生成双臂六桶分拣程序和中文网页操作台。\n做法：\n1. 解压 Skill＋工具包，准备空的 app/ 目录，用 Codex 打开整个工程。\n2. 让 Codex 读取 SKILL.md 和工位输入配置表.csv，在 app/ 中从零生成分拣程序与网页操作台，入口 app/station。\n3. 运行 ./station，在网页用模拟模式跑通三件，再用随包 RGB-D 样例验证模型推理。\n4. 现场：只读路径预检 → 监督单件低速取放 → 左右臂多件循环；支持清台、停止和单臂回 Home。\n换工位时按配置表更新相机与机械臂身份、外参、Home、桶位示教和碰撞几何。生成框架约用 1,000 万 Token（GPT-6.2 Sol，估算 $5.30）。"
+  },
+  {
+    "id": "local-86afa0c3-d71a-5816-ac3d-e914c100f116",
+    "name": "打蛋器搅拌",
+    "descriptionZh": "基于本体数据和 Skill，由 Agent 生成 Code Policy 并在机械臂上执行。测试数据量 50 条/20 条，Token 用量 7000 万/4000 万，预估费用 $35/$20（Opus 5.5）。"
+  },
+  {
+    "id": "local-7cf8f850-b0de-564d-825e-b22c5318f35f",
+    "name": "擦拭盘面",
+    "descriptionZh": "基于本体数据和 Skill，由 Agent 生成 Code Policy 并在机械臂上执行。测试数据量 50 条，Token 用量 5800 万，预估费用 $28（Opus 5.5）。"
+  },
+  {
+    "id": "local-d45d4b7e-5a76-5556-bb71-b63376c704cc",
+    "name": "将碗中物料倒入盒中",
+    "descriptionZh": "基于本体数据和 Skill，由 Agent 生成 Code Policy 并在机械臂上执行。测试数据量 50 条，Token 用量 5200 万，预估费用 $24（Opus 5.5）。"
+  },
+  {
+    "id": "local-70e7ad25-8364-5bce-8246-547cf37e8eb8",
+    "name": "晾挂毛巾",
+    "descriptionZh": "基于本体数据和 Skill，由 Agent 生成 Code Policy 并在机械臂上执行。测试数据量 50 条，Token 用量 6300 万，预估费用 $30（Opus 5.5）。"
   }
 ]
