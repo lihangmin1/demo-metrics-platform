@@ -1,84 +1,318 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RhOS · Demo 数据录入</title><style>body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#17283c}label{display:block;margin:.75rem 0}input,select,button{font:inherit;padding:.35rem;max-width:100%}button{cursor:pointer}fieldset{margin:1rem 0}output{display:block;color:#124d73}</style>
-<a href="./">返回 Demo 目录</a><h1>上传视频与录入指标</h1>
-<p>在仓库中启动 <code>python3 server.py</code> 后从本机访问此页。保存后返回目录可查看结果。</p>
-<details><summary>新建 Demo</summary>
-<form id="create"><fieldset><legend>新 Demo</legend>
-<label>任务名称 <input name="name" maxlength="160" required></label>
-<label>任务描述 <input name="descriptionZh" maxlength="1000"></label>
-<button>创建并选中</button></fieldset></form></details>
-<label>选择 Demo <select id="demo"></select></label>
-<form id="metric"><fieldset><legend>实测指标</legend><p>只填写本次更新的指标。jerk 三项分别以对应示教中位数为 100%。</p>
-<label>VLA Demo 成功率（%） <input name="successPct" type="number" min="0" max="100" step="any"></label>
-<label>Code Policy Demo 成功率（%） <input name="codePolicySuccessPct" type="number" min="0" max="100" step="any"></label>
-<label>VLA 优化后成功率（%） <input name="vlaOptSuccessPct" type="number" min="0" max="100" step="any"></label>
-<label>Code Policy 优化后成功率（%） <input name="codePolicyOptSuccessPct" type="number" min="0" max="100" step="any"></label>
-<label>平均完成时间（秒） <input name="completionSeconds" type="number" min="0" step="any"></label>
-<label>Jerk RMS（%） <input name="rms" type="number" min="0" step="any"></label>
-<label>Jerk P95（%） <input name="p95" type="number" min="0" step="any"></label>
-<label>Jerk 绝对峰值（%） <input name="peak" type="number" min="0" step="any"></label>
-<button>保存指标</button></fieldset></form>
-<form id="upload"><fieldset><legend>上传视频</legend><label>类别 <select id="kind"><option value="demo">VLA Demo</option><option value="codePolicy">Code Policy Demo</option><option value="vlaOpt">VLA 优化后</option><option value="codePolicyOpt">Code Policy 优化后</option></select></label>
-<label>选择 MP4 或 WebM（最大 50 MiB） <input type="file" accept=".mp4,.webm" id="file" multiple required></label><button>上传视频</button></fieldset></form>
-<output id="msg" role="status"></output>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RhOS · 上传视频与指标</title>
+<style>
+  :root { color-scheme: light; --bg: #f4f6f3; --ink: #20392f; --muted: #74837a; --line: #dfe6df; --green: #276b4f; --mint: #e6efe8; --red: #af493f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  button, input, select { font: inherit; color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  a { color: var(--green); text-decoration: none; }
+  .topbar { height: 64px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 750; color: var(--ink); }
+  .brand span { font-size: 16px; font-weight: 500; }
+  .brand b { font-size: 12px; margin-left: 12px; border-left: 1px solid var(--line); padding-left: 12px; font-weight: 400; color: var(--muted); }
+  .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+  .side { background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; }
+  .side-group { margin-bottom: 22px; }
+  .side .eyebrow { padding: 0 10px; }
+  .nav { display: block; border-radius: 8px; padding: 9px 10px; font-weight: 600; color: var(--ink); }
+  .nav:hover { background: var(--bg); }
+  .nav[aria-current="page"] { background: var(--mint); color: var(--green); }
+  main { max-width: 880px; width: 100%; padding: 28px 28px 60px; }
+  .eyebrow { margin: 0 0 6px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 650; text-transform: uppercase; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+  .panel h2 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+  input[type="text"], input[type="number"], input[type="search"], select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-weight: 400; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .picker { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+  .selected { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 13px; }
+  .selected b { font-size: 15px; }
+  .selected .meta { color: var(--muted); font-size: 12px; }
+  details.create { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  details.create summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: 13px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+  .seg label { flex: 1; text-align: center; padding: 9px 0; cursor: pointer; border-right: 1px solid var(--line); font-weight: 600; }
+  .seg label:last-child { border-right: 0; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--green); color: #fff; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+  .opt { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 18px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+  .opt:has(input:checked) { background: var(--mint); border-color: var(--green); color: var(--green); }
+  .opt input { accent-color: var(--green); margin: 0; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center; color: var(--muted); cursor: pointer; transition: background .15s, border-color .15s; display: block; }
+  .drop:hover, .drop.over { background: var(--mint); border-color: var(--green); color: var(--green); }
+  .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .drop:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
+  .drop strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .files { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; }
+  .files li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .files .st { color: var(--muted); white-space: nowrap; }
+  .files .ok { color: var(--green); }
+  .files .err { color: var(--red); }
+  .actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 14px; }
+  button.primary { background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 7px; padding: 9px 20px; font-weight: 600; cursor: pointer; }
+  button.primary:hover { background: #1f5840; }
+  button.ghost { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  #msg { display: block; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; box-shadow: 0 5px 30px #142b2333; max-width: 90vw; }
+  #msg:empty { display: none; }
+  #msg.error { background: var(--red); }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+    .side-group { margin-bottom: 10px; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 0 14px; height: 56px; }
+    .brand { font-size: 20px; gap: 10px; }
+    .brand b { display: none; }
+    main { padding: 18px 12px 60px; }
+    .panel { padding: 16px; }
+    .row, .row3, .picker { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">R / <span>RhOS <b>上传视频与指标</b></span></a>
+  <a href="./">← 返回 Demo 平台</a>
+</header>
+<div class="shell">
+<aside class="side" aria-label="分类导航">
+  <div class="side-group">
+    <p class="eyebrow">Demo 视频</p>
+    <a class="nav" href="./#demo">VLA Demo</a>
+    <a class="nav" href="./#codePolicy">Code Policy Demo</a>
+  </div>
+  <div class="side-group">
+    <p class="eyebrow">上传</p>
+    <a class="nav" href="manage.html" aria-current="page">＋ 上传视频与指标</a>
+    <a class="nav" href="./#guide">上传说明与要求</a>
+  </div>
+  <div class="side-group">
+    <p class="eyebrow">资料</p>
+    <a class="nav" href="./#tasks">任务目录</a>
+    <a class="nav" href="./#sop">优化方法 SOP</a>
+  </div>
+</aside>
+<main>
+  <p class="eyebrow">Upload / 录入</p>
+  <h1>上传视频与录入指标</h1>
+  <p class="sub">先选择任务，再上传视频并标注类别、优化方式和本次成功率。数据保存在本机仓库，不会回写飞书。<a href="./#guide">查看上传说明</a></p>
+
+  <section class="panel" aria-labelledby="s1">
+    <h2 id="s1"><span class="step">1</span>选择任务</h2>
+    <p class="hint">可按名称搜索；没有的任务可以新建。</p>
+    <div class="picker">
+      <label class="field">搜索<input id="find" type="search" placeholder="输入任务名称或记录 ID"></label>
+      <label class="field">任务<select id="demo"></select></label>
+    </div>
+    <div class="selected" id="selected"></div>
+    <details class="create">
+      <summary>＋ 新建任务</summary>
+      <form id="create">
+        <div class="row" style="margin-top:12px">
+          <label class="field">任务名称<input type="text" name="name" maxlength="160" required></label>
+          <label class="field">任务描述<input type="text" name="descriptionZh" maxlength="1000"></label>
+        </div>
+        <div class="actions"><button class="ghost">创建并选中</button></div>
+      </form>
+    </details>
+  </section>
+
+  <form class="panel" id="upload" aria-labelledby="s2">
+    <h2 id="s2"><span class="step">2</span>上传视频</h2>
+    <p class="hint">支持 MP4 / WebM，每个最大 50 MiB，可一次选多个。同一批视频使用相同的类别、优化方式和成功率。</p>
+    <div class="seg" id="kind"></div>
+    <div class="field" style="font-size:12px;font-weight:600">优化方式 <span style="font-weight:400;color:var(--muted)">（都不选即为未优化版本）</span></div>
+    <div class="opts" id="opts"></div>
+    <div class="row">
+      <label class="field">本批视频成功率（%）<input type="number" id="rate" min="0" max="100" step="any" placeholder="可选"></label>
+      <div></div>
+    </div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".mp4,.webm" multiple>
+      <strong>点击选择或拖入视频</strong>
+      <span id="dropHint">MP4 / WebM · 单个 ≤ 50 MiB</span>
+    </label>
+    <ul class="files" id="files"></ul>
+    <div class="actions"><button class="primary" id="uploadBtn" disabled>上传视频</button></div>
+  </form>
+
+  <form class="panel" id="metric" aria-labelledby="s3">
+    <h2 id="s3"><span class="step">3</span>任务汇总指标</h2>
+    <p class="hint">只填写要更新的项。Jerk 三项分别以示教对应中位数为 100%。</p>
+    <div class="row">
+      <label class="field">VLA 成功率（%）<input type="number" name="successPct" min="0" max="100" step="any"></label>
+      <label class="field">Code Policy 成功率（%）<input type="number" name="codePolicySuccessPct" min="0" max="100" step="any"></label>
+    </div>
+    <div class="row">
+      <label class="field">平均完成时间（秒）<input type="number" name="completionSeconds" min="0" step="any"></label>
+      <div></div>
+    </div>
+    <div class="row3">
+      <label class="field">Jerk RMS（%）<input type="number" name="rms" min="0" step="any"></label>
+      <label class="field">Jerk P95（%）<input type="number" name="p95" min="0" step="any"></label>
+      <label class="field">Jerk 绝对峰值（%）<input type="number" name="peak" min="0" step="any"></label>
+    </div>
+    <div class="actions"><button class="primary">保存指标</button></div>
+  </form>
+</main>
+</div>
+<output id="msg" role="status" aria-live="polite"></output>
 <script src="integration.js"></script>
 <script>
-const $=s=>document.getElementById(s);
-async function load(){
- const r=await fetch("data/demos.json");if(!r.ok)throw Error("读取目录失败");
- const demos=(await r.json()).demos;
- await appendCustomDemos(demos);
- $("demo").replaceChildren();
- for(const d of demos)$("demo").add(new Option(d.name+" · "+d.id,d.id));
+"use strict";
+const $ = (s) => document.getElementById(s);
+const LIMIT = 50 * 1024 * 1024;
+let demos = [];
+let toastTimer;
+function toast(text, error) {
+  $("msg").textContent = text;
+  $("msg").className = error ? "error" : "";
+  clearTimeout(toastTimer);
+  if (!error) toastTimer = setTimeout(() => { $("msg").textContent = ""; }, 4000);
 }
-let requestId=crypto.randomUUID();
-$("create").oninput=()=>{requestId=crypto.randomUUID()};
-$("create").onsubmit=async event=>{
- event.preventDefault();
- const form=event.target, button=form.querySelector("button");
- button.disabled=true;
- try {
-   const values=Object.fromEntries(new FormData(form));
-   const response=await fetch("api/demos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,requestId})});
-   if(!response.ok) throw Error("创建失败（HTTP "+response.status+"）");
-   const record=await response.json();
-   await load();
-   $("demo").value=record.id;
-   $("demo").dispatchEvent(new Event("change"));
-   form.reset();requestId=crypto.randomUUID();
-   $("msg").textContent="已创建并选中 "+record.name+"，可继续上传视频和填写指标。";
- } catch(error){$("msg").textContent=error.message} finally {button.disabled=false}
-};
-load().catch(e=>$("msg").textContent=e.message);
-$("demo").onchange=()=>{ $("metric").reset();$("upload").reset();$("msg").textContent="" };
-async function save(form,path,q,body){
- const button=form.querySelector("button");button.disabled=true;
- try{
- q.set("id",$("demo").value);$("msg").textContent="正在保存…";
- const r=await fetch("api/"+path+"?"+q,{method:"POST",body});
- if(r.status!==204)throw Error("保存失败（HTTP "+r.status+"）。请确认已用 server.py 启动，并核对输入。");
- form.reset();$("msg").textContent="已保存。返回目录查看。";
- }catch(e){$("msg").textContent=e.message}finally{button.disabled=false}
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  for (const k of kids) n.append(k instanceof Node ? k : String(k));
+  return n;
 }
-$("metric").onsubmit=e=>{e.preventDefault();const vals=Object.fromEntries([...new FormData(e.target)].filter(([,v])=>v!=="").map(([k,v])=>[k,Number(v)]));if(!Object.keys(vals).length){$("msg").textContent="请至少填写一个指标";return}save(e.target,"metrics",new URLSearchParams(),JSON.stringify(vals))};
-$("upload").onsubmit=async event=>{
- event.preventDefault();
- const form=event.target, button=form.querySelector("button");
- const files=Array.from($("file").files), kind=$("kind").value, id=$("demo").value;
- if(files.some(f=>f.size>50*1024*1024)){ $("msg").textContent="每个视频最大 50 MiB"; return }
- if(!id){ $("msg").textContent="请先选择 Demo"; return }
- button.disabled=true;
- let saved=0;
- try {
-   for(const file of files){
-     $("msg").textContent="正在上传 "+(saved+1)+"/"+files.length+" · "+file.name;
-     const query=new URLSearchParams({id,kind,name:file.name});
-     const res=await fetch("api/video?"+query,{method:"POST",body:file});
-     if(!res.ok)throw Error(file.name+" 上传失败（HTTP "+res.status+"）");
-     saved++;
-   }
-   form.reset();$("msg").textContent="已保存 "+saved+" 个视频。";
- }catch(error){$("msg").textContent="已完成 "+saved+"/"+files.length+"。"+error.message+"，可重试同一批文件。"}
- finally{button.disabled=false}
+
+async function load() {
+  const r = await fetch("data/demos.json", { cache: "no-store" });
+  if (!r.ok) throw Error("读取目录失败");
+  demos = (await r.json()).demos;
+  await applyUpdates(demos);
+  fillDemos();
+}
+function fillDemos() {
+  const q = $("find").value.trim().toLowerCase(), keep = $("demo").value;
+  const rows = demos.filter((d) => !q || (d.name || "").toLowerCase().includes(q) || d.id.toLowerCase().includes(q));
+  $("demo").replaceChildren(...rows.map((d) => new Option(d.name + " · " + d.id.slice(-6), d.id)));
+  if (rows.some((d) => d.id === keep)) $("demo").value = keep;
+  showSelected();
+}
+function showSelected() {
+  const d = demos.find((x) => x.id === $("demo").value);
+  if (!d) { $("selected").replaceChildren(el("span", "meta", "没有匹配的任务")); return; }
+  const counts = CATEGORIES.map((c) => `${c.label} ${videoItems(d, c).length} 个视频`).join(" · ");
+  $("selected").replaceChildren(el("b", "", d.name), " ", el("span", "meta", d.id), el("div", "meta",
+    [...(d.machines || []), ...(d.stage || [])].join(" · ") || "无机器/阶段信息", " ｜ 已有 ", counts));
+}
+$("find").oninput = fillDemos;
+$("demo").onchange = () => { $("metric").reset(); showSelected(); };
+
+// Category segmented control + its optimization checkboxes.
+for (const [i, c] of CATEGORIES.entries()) {
+  const r = el("input"); r.type = "radio"; r.name = "kind"; r.value = c.key; r.checked = i === 0;
+  r.onchange = renderOpts;
+  $("kind").append(el("label", "", r, c.label + " Demo"));
+}
+function kind() { return document.querySelector("input[name=kind]:checked").value; }
+function renderOpts() {
+  const cat = CATEGORIES.find((c) => c.key === kind());
+  $("opts").replaceChildren(...cat.opts.map((o) => {
+    const c = el("input"); c.type = "checkbox"; c.value = o;
+    return el("label", "opt", c, OPT_LABELS[o]);
+  }));
+}
+renderOpts();
+
+let picked = [];
+function setFiles(list) {
+  picked = Array.from(list).filter((f) => /\.(mp4|webm)$/i.test(f.name));
+  $("files").replaceChildren(...picked.map((f) => {
+    const big = f.size > LIMIT;
+    const li = el("li", "", el("span", "", f.name), el("span", "st" + (big ? " err" : ""), big ? "超过 50 MiB" : (f.size / 1048576).toFixed(1) + " MB"));
+    f._row = li.lastChild;
+    return li;
+  }));
+  $("dropHint").textContent = picked.length ? `已选择 ${picked.length} 个视频` : "MP4 / WebM · 单个 ≤ 50 MiB";
+  $("uploadBtn").disabled = !picked.length || picked.some((f) => f.size > LIMIT);
+}
+$("file").onchange = () => setFiles($("file").files);
+for (const ev of ["dragenter", "dragover"]) $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+for (const ev of ["dragleave", "drop"]) $("drop").addEventListener(ev, () => $("drop").classList.remove("over"));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); setFiles(e.dataTransfer.files); });
+
+$("upload").onsubmit = async (event) => {
+  event.preventDefault();
+  const id = $("demo").value;
+  if (!id) return toast("请先选择任务", true);
+  const opts = [...$("opts").querySelectorAll("input:checked")].map((c) => c.value);
+  const rate = $("rate").value;
+  const button = $("uploadBtn");
+  button.disabled = true;
+  let saved = 0;
+  try {
+    for (const file of picked) {
+      file._row.textContent = "上传中…"; file._row.className = "st";
+      const query = new URLSearchParams({ id, kind: kind(), name: file.name, opts: opts.join(",") });
+      if (rate !== "") query.set("successPct", rate);
+      const res = await fetch("api/video?" + query, { method: "POST", body: file });
+      if (!res.ok) { file._row.textContent = "失败 HTTP " + res.status; file._row.className = "st err"; throw Error(file.name + " 上传失败（HTTP " + res.status + "）"); }
+      file._row.textContent = "✓ 已保存"; file._row.className = "st ok";
+      saved++;
+    }
+    toast(`已保存 ${saved} 个视频，回到平台即可查看。`);
+    $("file").value = ""; picked = []; $("dropHint").textContent = "MP4 / WebM · 单个 ≤ 50 MiB";
+    await load();
+  } catch (error) {
+    toast(`已完成 ${saved}/${picked.length}。${error.message}，可重试。`, true);
+    button.disabled = false;
+  }
 };
-</script></html>
+
+$("metric").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target, button = form.querySelector("button");
+  const vals = Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)]));
+  if (!Object.keys(vals).length) return toast("请至少填写一个指标", true);
+  button.disabled = true;
+  try {
+    const r = await fetch("api/metrics?" + new URLSearchParams({ id: $("demo").value }), { method: "POST", body: JSON.stringify(vals) });
+    if (r.status !== 204) throw Error("保存失败（HTTP " + r.status + "）。请确认已用 server.py 启动，并核对输入。");
+    form.reset();
+    toast("指标已保存。");
+    await load();
+  } catch (e) { toast(e.message, true); } finally { button.disabled = false; }
+};
+
+let requestId = crypto.randomUUID();
+$("create").oninput = () => { requestId = crypto.randomUUID(); };
+$("create").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target, button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const values = Object.fromEntries(new FormData(form));
+    const response = await fetch("api/demos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, requestId }) });
+    if (!response.ok) throw Error("创建失败（HTTP " + response.status + "）");
+    const record = await response.json();
+    $("find").value = "";
+    await load();
+    $("demo").value = record.id;
+    showSelected();
+    form.reset(); requestId = crypto.randomUUID();
+    form.closest("details").open = false;
+    toast("已创建并选中 " + record.name + "，可继续上传视频。");
+  } catch (error) { toast(error.message, true); } finally { button.disabled = false; }
+};
+
+load().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

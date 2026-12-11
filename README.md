@@ -19,14 +19,14 @@ python3 scripts/export.py demo-source.ndjson data/demos.json
 
 在仓库根目录运行 `python3 server.py`，打开 [本机录入页](http://127.0.0.1:8765/manage.html)，按任务名和记录 ID 选择 Demo。
 
-- 视频可选择 Demo 或 Code Policy 类别，支持每个文件最大 50 MiB 的 MP4 和 WebM。保存后可在对应卡片播放。
+- 视频分 VLA 和 Code Policy 两类，可勾选优化方式（VLA：Finetune、改良 RTC、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy：Harness、RL 后训练、RL 控制丝滑提速）并填写该批视频的成功率。支持每个文件最大 50 MiB 的 MP4 和 WebM。首页左侧按类别和优化条件筛选，点击即在页面内播放。
 - 指标可单独更新，包括成功率（%）、平均完成时间（秒），以及 jerk RMS、P95 和绝对峰值。三项 jerk 分别填写相对示教对应中位数的百分比，100 表示与示教相同。
 - 保存会写入本机仓库的 `data/updates.json`，新视频写入 `media/`。回到目录并刷新即可查看。重新导出飞书数据后，页面仍会优先显示按记录 ID 保存的录入值。
-- 如需与仓库协作者同步，提交并推送 `data/updates.json` 以及本次新增的媒体文件。原有飞书视频仍从原记录打开。录入操作不会回写飞书。
+- 如需与仓库协作者同步，提交并推送 `data/updates.json` 以及本次新增的媒体文件。录入操作不会回写飞书。
 
 ## 飞书原视频同步到本机
 
-页面按 VLA Demo、Code Policy Demo、VLA 优化后、Code Policy 优化后四个模块展示视频与成功率，点击卡片即可在页面内播放。飞书表格里的 demo 视频和 code policy demo 视频附件可一键下载到 `media/` 并登记到 `data/updates.json`（已下载的会跳过）：
+飞书表格里的 demo 视频和 code policy demo 视频附件可一键下载到 `media/` 并登记到 `data/updates.json`（已下载的会跳过），按飞书勾选的方法自动归入对应优化条件：
 
 ```sh
 python3 scripts/sync_videos.py demo-source.ndjson

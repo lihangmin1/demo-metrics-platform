@@ -15,9 +15,9 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parent
 LIMIT = 50 * 1024 * 1024
 UPDATE_LOCK = Lock()
-METRICS = {"successPct", "codePolicySuccessPct", "vlaOptSuccessPct", "codePolicyOptSuccessPct",
-           "completionSeconds", "rms", "p95", "peak"}
-KINDS = ("demo", "codePolicy", "vlaOpt", "codePolicyOpt")
+METRICS = {"successPct", "codePolicySuccessPct", "completionSeconds", "rms", "p95", "peak"}
+# Video category -> optimization methods it may be tagged with. Mirrors CATEGORIES in integration.js.
+OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness", "rl", "smooth"}}
 
 
 class Editor(SimpleHTTPRequestHandler):
@@ -110,7 +110,12 @@ class Editor(SimpleHTTPRequestHandler):
                     kind = query.get("kind", [""])[0]
                     name = query.get("name", [""])[0]
                     ext = Path(name).suffix.lower()
-                    if kind not in KINDS or len(name) > 255 or not (
+                    opts = [o for o in query.get("opts", [""])[0].split(",") if o]
+                    rate = query.get("successPct", [""])[0]
+                    rate = float(rate) if rate else None
+                    if kind not in OPTS or set(opts) - OPTS[kind] or (rate is not None and not 0 <= rate <= 100):
+                        raise ValueError("Unknown category, method or success rate")
+                    if len(name) > 255 or not (
                         (ext == ".mp4" and body[4:8] == b"ftyp") or
                         (ext == ".webm" and body.startswith(bytes.fromhex("1a45dfa3")))
                     ):
@@ -120,8 +125,16 @@ class Editor(SimpleHTTPRequestHandler):
                     if not (ROOT / rel).exists():
                         atomic_write(ROOT / rel, body)
                     videos = entry.setdefault("videos", {}).setdefault(kind, [])
-                    if not any(v["path"] == rel for v in videos):
-                        videos.append({"name": Path(name).name, "path": rel})
+                    item = {"name": Path(name).name, "path": rel, "opts": sorted(opts)}
+                    if rate is not None:
+                        item["successPct"] = rate
+                    # Same file with different tags is a different experiment, so dedupe on both;
+                    # re-uploading the same pair updates its success rate.
+                    same = next((v for v in videos if v["path"] == rel and v.get("opts") == item["opts"]), None)
+                    if same:
+                        same.update(item)
+                    else:
+                        videos.append(item)
                 atomic_write(dest, (json.dumps(updates, ensure_ascii=False, indent=2) + "\n").encode())
         except (ValueError, UnicodeError):
             return self.send_error(400, "Invalid metric or video input")

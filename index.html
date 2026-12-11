@@ -12,92 +12,123 @@
   button, input, select { font: inherit; color: var(--ink); }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   a { color: var(--green); text-decoration: none; }
-  .topbar { height: 72px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4%; }
-  .brand { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 750; color: var(--ink); }
-  .brand span { font-size: 17px; font-weight: 500; }
+  .topbar { height: 64px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 750; color: var(--ink); }
+  .brand span { font-size: 16px; font-weight: 500; }
   .brand b { font-size: 12px; margin-left: 12px; border-left: 1px solid var(--line); padding-left: 12px; font-weight: 400; color: var(--muted); }
-  .topbar .primary { background: var(--green); color: #fff; border-radius: 7px; padding: 9px 16px; font-weight: 600; }
-  .topbar .primary:hover { background: #1f5840; }
-  .page, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-  .page { padding-top: 32px; }
-  .eyebrow { margin: 0 0 6px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 650; }
-  h1 { font-size: 28px; margin: 0 0 4px; }
+  .primary { display: inline-block; background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 7px; padding: 8px 16px; font-weight: 600; }
+  .primary:hover { background: #1f5840; }
+  .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+  .side { background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+  .side-group { margin-bottom: 22px; }
+  .eyebrow { margin: 0 0 6px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 650; text-transform: uppercase; }
+  .side .eyebrow { padding: 0 10px; }
+  .nav { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; border-radius: 8px; padding: 9px 10px; font-weight: 600; cursor: pointer; text-align: left; }
+  a.nav { color: var(--ink); box-sizing: border-box; }
+  .nav:hover { background: var(--bg); }
+  .guide { display: grid; gap: 14px; margin-top: 18px; }
+  .guide-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+  .guide-card h2 { font-size: 16px; margin: 0 0 8px; }
+  .guide-card ul, .guide-card ol { margin: 0; padding-left: 20px; }
+  .guide-card li { margin: 4px 0; }
+  .guide-card code { font: 12px ui-monospace, Menlo, monospace; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .nav[aria-current="page"] { background: var(--mint); color: var(--green); }
+  .count { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 0 8px; min-width: 26px; text-align: center; }
+  .nav[aria-current="page"] .count { background: #fff; color: var(--green); }
+  .subfilter { margin: 6px 0 10px 10px; padding: 8px 0 4px 12px; border-left: 2px solid var(--mint); }
+  .subfilter fieldset { border: 0; margin: 0 0 10px; padding: 0; }
+  .subfilter legend { font-size: 12px; color: var(--muted); margin-bottom: 4px; padding: 0; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg label { flex: 1; text-align: center; font-size: 12px; padding: 5px 0; cursor: pointer; border-right: 1px solid var(--line); }
+  .seg label:last-child { border-right: 0; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--green); color: #fff; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; cursor: pointer; }
+  .check input { accent-color: var(--green); width: 15px; height: 15px; margin: 0; }
+  .check .count { margin-left: auto; }
+  .check.disabled { opacity: .45; cursor: not-allowed; }
+  .content { padding: 26px 28px 40px; min-width: 0; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
   .sub { color: var(--muted); margin: 0; }
-  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding-top: 20px; padding-bottom: 28px; border-top: 1px solid var(--line); color: #96a299; font-size: 11px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
-  .legend li { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
-  .legend b { font-size: 18px; margin-right: 6px; }
-  .controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
-  .controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
-  input, select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; width: 100%; }
-  #status { margin: 10px 0; color: var(--muted); }
+  .toolbar { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 8px; }
+  .toolbar label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+  input[type="search"], select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 26px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .chip { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1px 10px; color: var(--ink); }
+  .link-btn { border: 0; background: none; color: var(--green); cursor: pointer; padding: 0 4px; font-size: 12px; }
+  #status { margin: 4px 0 12px; color: var(--muted); }
   #status.error { color: var(--red); }
-  button { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 8px 14px; font-weight: 600; }
-  button:hover { background: var(--mint); }
-  #sop-library { background: #fff; border: 1px solid var(--line); padding: 12px 16px; border-radius: 10px; margin: 12px 0; }
-  #sop-library a { color: var(--green); }
+  button.plain { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 7px 14px; font-weight: 600; }
+  button.plain:hover { background: var(--mint); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .tile, .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; min-width: 0; transition: box-shadow .15s, transform .15s; }
+  .tile:hover, .card:hover { box-shadow: 0 6px 24px #142b2314; transform: translateY(-1px); }
+  .tile > button, .card > button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 0 0 14px; flex: 1; min-width: 0; }
+  .tile > button:focus-visible, .card > button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .tile > button > :not(.thumb), .card > button > * { margin-left: 14px; margin-right: 14px; }
+  .card > button { padding-top: 14px; }
+  .thumb { position: relative; aspect-ratio: 16 / 9; background: #14232a; display: grid; place-items: center; color: #9fb1a7; font-size: 13px; margin-bottom: 4px; }
+  .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .play { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #ffffffe0; color: var(--green); display: grid; place-items: center; font-size: 16px; padding-left: 3px; }
+  .rate-badge { position: absolute; right: 8px; top: 8px; background: #10271ecc; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .rate-badge.none { background: #10271e80; font-weight: 400; }
+  .tile h3, .card h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+  .meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .desc { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: var(--mint); color: var(--green); }
+  .tag.stage { background: var(--sand); color: var(--amber); }
+  .tag.base { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .rates div { border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  .rates span { display: block; font-size: 11px; color: var(--muted); }
+  .rates b { font-size: 15px; }
+  .none { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 36px; text-align: center; color: var(--muted); background: #fff; }
+  #sop-library { background: #fff; border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; }
   .method { border-top: 1px solid var(--line); padding: 8px 0; }
   .method p, .method ol { margin: 6px 0; }
   .method pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+  .method code { font: 12px ui-monospace, Menlo, monospace; }
   .method h4 { margin: 16px 0 4px; }
   .method:target { background: var(--mint); }
-  #list { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; min-width: 0; }
-  .card > button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; min-width: 0; }
-  .card > button:hover { background: #fbfcfb; }
-  .card > button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-  .thumb { position: relative; margin: -16px -16px 4px; aspect-ratio: 16 / 9; background: #14232a; display: grid; place-items: center; color: #9fb1a7; font-size: 13px; }
-  .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb .play { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: #ffffffd9; color: var(--green); display: grid; place-items: center; font-size: 20px; padding-left: 3px; }
-  .card h2 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
-  .id { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
-  .desc { margin: 0; overflow-wrap: anywhere; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--mint); color: var(--green); text-decoration: none; }
-  .tag.stage { background: var(--sand); color: var(--amber); }
-  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
-  .mod { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
-  .mod.empty { opacity: .5; }
-  .mod .k { font-size: 11px; color: var(--muted); display: block; }
-  .mod .v { font-weight: 700; font-size: 16px; }
-  .mod .n { font-size: 11px; color: var(--muted); margin-left: 4px; }
-  .none { color: var(--muted); font-weight: 400; font-size: 13px; }
-  dialog { width: min(980px, 96vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 14px; padding: 0; color: var(--ink); }
+  dialog { width: min(1000px, 96vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 14px; padding: 0; color: var(--ink); }
   dialog::backdrop { background: #10271ecc; backdrop-filter: blur(3px); }
-  .dlg-head { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 20px 24px 12px; border-bottom: 1px solid var(--line); }
+  .dlg-head { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 18px 24px 12px; border-bottom: 1px solid var(--line); }
   .dlg-head h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
   .dlg-body { padding: 16px 24px 24px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
-  .tabs button { padding: 6px 12px; font-size: 13px; }
-  .tabs button[aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
-  .tabs button .n { font-weight: 400; opacity: .8; margin-left: 4px; }
-  .panel-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
-  .panel-head .big { font-size: 30px; font-weight: 800; }
-  .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-  .videos figure { margin: 0; }
-  .videos video { width: 100%; max-height: 60vh; background: #14232a; border-radius: 8px; display: block; }
-  .videos figcaption { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; margin-top: 4px; }
-  .empty-panel { border: 1px dashed var(--line); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); }
-  .empty-panel a { color: var(--green); }
-  .dlg-body h3 { font-size: 14px; margin: 24px 0 6px; }
+  .stage-player video { width: 100%; max-height: 62vh; background: #14232a; border-radius: 10px; display: block; }
+  .now { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 0 4px; }
+  .now .big { font-size: 26px; font-weight: 800; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .strip button { all: unset; box-sizing: border-box; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; font-size: 12px; }
+  .strip button[aria-current="true"] { border-color: var(--green); box-shadow: 0 0 0 2px var(--mint); }
+  .strip button:focus-visible { outline: 2px solid var(--green); }
+  .strip .thumb { margin: 0; }
+  .strip .cap { padding: 4px 8px; display: block; overflow-wrap: anywhere; }
+  .dlg-body h4 { font-size: 13px; margin: 22px 0 6px; color: var(--muted); letter-spacing: 1px; }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; font-size: 13px; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
   .kv ul { margin: 0; padding-left: 18px; }
-  .kv a { color: var(--green); }
-  @media (max-width: 720px) {
-    .page, main, footer { padding-left: 14px; padding-right: 14px; }
-    .page { padding-top: 20px; }
-    .topbar { height: 60px; padding: 0 14px; }
+  .kv .tag { text-decoration: none; }
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: #96a299; font-size: 11px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    .topbar { padding: 0 14px; height: 56px; }
     .brand { font-size: 20px; gap: 10px; }
     .brand b { display: none; }
-    .topbar .primary { padding: 7px 12px; font-size: 13px; }
-    .controls { grid-template-columns: 1fr 1fr; }
-    .controls label:first-child { grid-column: 1 / -1; }
-    #list { grid-template-columns: 1fr; }
+    .primary { padding: 6px 12px; font-size: 13px; }
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+    .side-group { margin-bottom: 10px; }
+    .content { padding: 18px 14px 30px; }
+    .toolbar { grid-template-columns: 1fr 1fr; }
+    .toolbar label:first-child { grid-column: 1 / -1; }
+    .grid { grid-template-columns: 1fr; }
     dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; border-radius: 0; margin: 0; }
     .dlg-head, .dlg-body { padding-left: 14px; padding-right: 14px; }
-    .videos { grid-template-columns: 1fr; }
     .kv { grid-template-columns: 1fr; }
     .kv dd { margin-bottom: 6px; }
   }
@@ -108,24 +139,73 @@
   <a class="brand" href="./">R / <span>RhOS <b>Demo 指标平台</b></span></a>
   <a class="primary" href="manage.html">＋ 上传视频与指标</a>
 </header>
-<div class="page">
-  <p class="eyebrow">RHOS POLICY · DEMO CATALOG</p>
-  <h1>机器人 Demo 与实测指标</h1>
-  <p class="sub">点击任一 Demo，在页面内查看 VLA、Code Policy 及优化后的视频与成功率。</p>
-  <ul class="legend" id="legend"></ul>
-  <div class="controls">
-    <label>搜索任务名称或描述<input id="q" type="search" placeholder="如：三明治、insert"></label>
-    <label>机器<select id="machine"><option value="">全部机器</option></select></label>
-    <label>阶段<select id="stage"><option value="">全部阶段</option></select></label>
-    <label>排序<select id="sort">
-      <option value="">默认顺序</option>
-      <option value="video">有视频的优先</option>
-      <option value="desc">VLA 成功率 高 → 低</option>
-      <option value="asc">VLA 成功率 低 → 高</option>
-    </select></label>
-  </div>
-</div>
-<main>
+<div class="shell">
+  <aside class="side" aria-label="分类导航">
+    <div class="side-group">
+      <p class="eyebrow">Demo 视频</p>
+      <div id="catNav"></div>
+    </div>
+    <div class="side-group">
+      <p class="eyebrow">上传</p>
+      <a class="nav" href="manage.html">＋ 上传视频与指标</a>
+      <button type="button" class="nav" data-view="guide">上传说明与要求</button>
+    </div>
+    <div class="side-group">
+      <p class="eyebrow">资料</p>
+      <button type="button" class="nav" data-view="tasks">任务目录 <span class="count" id="taskCount">0</span></button>
+      <button type="button" class="nav" data-view="sop">优化方法 SOP</button>
+    </div>
+  </aside>
+  <div class="content">
+    <p class="eyebrow" id="viewEyebrow"></p>
+    <h1 id="viewTitle">加载中…</h1>
+    <p class="sub" id="viewSub"></p>
+    <div class="toolbar" id="toolbar">
+      <label>搜索任务名称或描述<input id="q" type="search" placeholder="如：三明治、insert"></label>
+      <label>机器<select id="machine"><option value="">全部机器</option></select></label>
+      <label>阶段<select id="stage"><option value="">全部阶段</option></select></label>
+      <label>排序<select id="sort">
+        <option value="">默认顺序</option>
+        <option value="desc">成功率 高 → 低</option>
+        <option value="asc">成功率 低 → 高</option>
+      </select></label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p id="status" role="status" aria-live="polite">加载中…</p>
+    <ul class="grid" id="list"></ul>
+    <section id="guideView" class="guide" hidden>
+      <div class="guide-card">
+        <h2>上传前需要准备</h2>
+        <ul>
+          <li><b>本机服务</b>：在仓库根目录运行 <code>python3 server.py</code>，用 <code>http://127.0.0.1:8765/</code> 打开平台；用其他方式打开时无法上传。</li>
+          <li><b>视频文件</b>：MP4 或 WebM，单个不超过 50 MiB，可一次选多个。</li>
+          <li><b>所属任务</b>：飞书 Demo List 已有的任务直接搜索选择；没有的可在上传页新建。</li>
+          <li><b>类别</b>：VLA 或 Code Policy。</li>
+          <li><b>优化方式</b>：VLA 可选 Finetune、改良 RTC、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy 可选 Harness（CaP/RUA）、RL 后训练、RL 控制丝滑提速。都不选即为未优化版本。</li>
+          <li><b>成功率</b>（可选）：这批视频对应实验的成功率，0–100。</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h2>上传步骤</h2>
+        <ol>
+          <li>点击左侧「＋ 上传视频与指标」。</li>
+          <li>第 1 步搜索并选择任务，或新建任务。</li>
+          <li>第 2 步选类别、勾选优化方式、填成功率，拖入或选择视频，点「上传视频」。</li>
+          <li>需要时在第 3 步更新任务汇总指标：VLA / Code Policy 成功率、平均完成时间、Jerk RMS / P95 / 峰值。</li>
+          <li>回到平台，在左侧对应类别下用优化条件筛选即可看到。</li>
+        </ol>
+      </div>
+      <div class="guide-card">
+        <h2>数据保存在哪里</h2>
+        <ul>
+          <li>视频保存到仓库 <code>media/</code>，按内容哈希命名；同一文件重复上传不会多占空间。</li>
+          <li>类别、优化方式、成功率写入 <code>data/updates.json</code>，新建的任务写入 <code>data/custom-demos.json</code>。</li>
+          <li>不会回写飞书。飞书表格里的原视频可用 <code>python3 scripts/sync_videos.py demo-source.ndjson</code> 同步下来，它们按飞书勾选的方法自动归类。</li>
+          <li>需要同事也能看到时，提交并推送上述文件。</li>
+        </ul>
+      </div>
+    </section>
+    <section id="sopView" hidden>
   <details id="sop-library"><summary><strong>优化方法 SOP</strong> · 训练、推理与控制</summary>
     <p>卡片按飞书已勾选的方法关联 SOP。以下步骤用于设计与复核实验，各次运行采用的配置以原记录为准。</p>
     <p>每次对照只改变一个因素。固定机型、场景、起始位姿、负载、基线版本及评测回合。记录尝试数、成功数和计时起止事件，完成时间按成功回合统计，同时报告超时数。</p>
@@ -263,38 +343,31 @@ bash scripts/pi05_rtc serve \
   </details>
 <p>操作参考 · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg">Demo SOP</a> · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg">Demo 流程化训练及推理</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">RTC jerk 指标对比</a></p>
   </details>
-  <p id="status" role="status" aria-live="polite">加载中…</p>
-  <ul id="list"></ul>
-</main>
-<footer><span>RhOS Policy / Demo metrics</span><span>数据来自飞书 Demo List；视频保存在本机仓库 media/。</span></footer>
+    </section>
+    <footer><span>RhOS Policy / Demo metrics</span><span>数据来自飞书 Demo List；视频保存在本机仓库 media/。</span></footer>
+  </div>
+</div>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="dlg-head">
     <div>
-      <p class="eyebrow" id="dlgId"></p>
+      <p class="eyebrow" id="dlgEyebrow"></p>
       <h2 id="dlgTitle"></h2>
-      <div class="tabs" role="tablist" id="tabs"></div>
     </div>
-    <button type="button" id="close" aria-label="关闭">✕</button>
+    <button type="button" class="plain" id="close" aria-label="关闭">✕</button>
   </div>
   <div class="dlg-body" id="dlgBody"></div>
 </dialog>
 <script src="integration.js"></script>
 <script>
 "use strict";
-// Each module has its own video list (uploads[key]) and success rate (metrics[metric]).
-// VLA keeps the original "demo" / successPct keys from the Feishu export.
-const MODULES = [
-  { key: "demo", metric: "successPct", label: "VLA Demo" },
-  { key: "codePolicy", metric: "codePolicySuccessPct", label: "Code Policy Demo" },
-  { key: "vlaOpt", metric: "vlaOptSuccessPct", label: "VLA 优化后" },
-  { key: "codePolicyOpt", metric: "codePolicyOptSuccessPct", label: "Code Policy 优化后" },
-];
 const FLAGS = [["rtc", "加入 RTC（改良训练版本）"], ["finetune", "Finetune"], ["rl", "RL 后训练"],
   ["harness", "Harness（CaP/RUA）"], ["bspline", "B-Spline Policy"], ["smooth", "RL 控制丝滑提速"]];
 const NONE = "未记录";
-const VIDEO_PATH = /^media\/[0-9a-f]{64}\.(mp4|webm)$/;
 const $ = (id) => document.getElementById(id);
 let demos = [];
+let view = CATEGORIES[0].key;
+// Per-category optimization filter: status is all | base (未优化) | opt (已优化); opts must all be present.
+const filters = Object.fromEntries(CATEGORIES.map((c) => [c.key, { status: "all", opts: new Set() }]));
 
 // Builds DOM with textContent only, so data is never parsed as HTML.
 function el(tag, cls, ...kids) {
@@ -315,116 +388,216 @@ function list(arr, empty) {
   if (!Array.isArray(arr) || !arr.length) return el("span", "none", empty);
   return el("ul", "", ...arr.map((x) => el("li", "", x)));
 }
-function kv(pairs, cls) {
-  const dl = el("dl", cls);
+function kv(pairs) {
+  const dl = el("dl", "kv");
   for (const [k, v] of pairs) dl.append(el("dt", "", k), el("dd", "", v));
   return dl;
 }
 function safeUrl(u) {
   try { const p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch { return null; }
 }
-const videosOf = (d, key) => ((d.uploads || {})[key] || []).filter((v) => v && VIDEO_PATH.test(v.path));
-const rateOf = (d, mod) => (d.metrics || {})[mod.metric];
-const videoCount = (d) => MODULES.reduce((n, m) => n + videosOf(d, m.key).length, 0);
-function methodTags(d) {
-  const f = d.flags || {};
-  return el("div", "tags", ...FLAGS.filter(([k]) => f[k] === true).map(([k, label]) => {
-    const a = el("a", "tag", label + " SOP");
-    a.href = "#sop-" + k;
-    return a;
-  }));
+const catOf = (key) => CATEGORIES.find((c) => c.key === key);
+const allItems = (cat) => demos.flatMap((d) => videoItems(d, cat));
+function optTags(item) {
+  return el("div", "tags", ...(item.opts.length ? item.opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : [el("span", "tag base", "未优化")]));
+}
+function thumb(path, rate) {
+  const t = el("div", "thumb");
+  if (path) {
+    const v = el("video");
+    v.muted = true; v.preload = "metadata"; v.src = path + "#t=0.5"; v.setAttribute("aria-hidden", "true");
+    t.append(v, el("span", "play", "▶"));
+  } else {
+    t.append("暂无视频");
+  }
+  if (rate !== undefined) t.append(isNum(rate) ? el("span", "rate-badge", "成功率 " + rate + "%") : el("span", "rate-badge none", "成功率未记录"));
+  return t;
+}
+function matchesCommon(d) {
+  const q = $("q").value.trim().toLowerCase(), mc = $("machine").value, st = $("stage").value;
+  return (!q || [d.name, d.descriptionZh, d.descriptionEn].some((s) => typeof s === "string" && s.toLowerCase().includes(q))) &&
+    (!mc || (d.machines || []).includes(mc)) && (!st || (d.stage || []).includes(st));
+}
+function matchesOpt(item, f) {
+  if (f.status === "base" && item.opts.length) return false;
+  if (f.status === "opt" && !item.opts.length) return false;
+  return [...f.opts].every((o) => item.opts.includes(o));
+}
+// Stable sort; items without a success rate always go last.
+function sortByRate(rows, get) {
+  const sort = $("sort").value;
+  if (!sort) return rows;
+  const sign = sort === "asc" ? 1 : -1;
+  return rows.slice().sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (!isNum(x) || !isNum(y)) return isNum(x) ? -1 : isNum(y) ? 1 : 0;
+    return sign * (x - y);
+  });
 }
 
-function card(d) {
-  const first = MODULES.map((m) => videosOf(d, m.key)[0]).find(Boolean);
-  const thumb = el("div", "thumb");
-  if (first) {
-    const v = el("video");
-    v.muted = true; v.preload = "metadata"; v.src = first.path + "#t=0.5"; v.setAttribute("aria-hidden", "true");
-    thumb.append(v, el("span", "play", "▶"));
-  } else {
-    thumb.append("暂无视频");
-  }
-  const mods = el("div", "mods", ...MODULES.map((m) => {
-    const r = rateOf(d, m), n = videosOf(d, m.key).length;
-    return el("div", "mod" + (isNum(r) || n ? "" : " empty"),
-      el("span", "k", m.label),
-      isNum(r) ? el("span", "v", r + "%") : el("span", "none", NONE),
-      el("span", "n", n ? `${n} 个视频` : "无视频"));
+function renderNav() {
+  $("catNav").replaceChildren(...CATEGORIES.flatMap((cat) => {
+    const items = allItems(cat);
+    const btn = el("button", "nav", cat.label + " Demo", el("span", "count", items.length));
+    btn.type = "button"; btn.dataset.view = cat.key;
+    if (view !== cat.key) return [btn];
+    const f = filters[cat.key];
+    const seg = el("div", "seg");
+    for (const [val, label] of [["all", "全部"], ["base", "未优化"], ["opt", "已优化"]]) {
+      const r = el("input"); r.type = "radio"; r.name = "status-" + cat.key; r.value = val; r.checked = f.status === val;
+      r.onchange = () => { f.status = val; if (val === "base") f.opts.clear(); renderNav(); render(); };
+      seg.append(el("label", "", r, label));
+    }
+    const checks = cat.opts.map((o) => {
+      const c = el("input"); c.type = "checkbox"; c.checked = f.opts.has(o); c.disabled = f.status === "base";
+      c.onchange = () => { c.checked ? f.opts.add(o) : f.opts.delete(o); render(); };
+      return el("label", "check" + (c.disabled ? " disabled" : ""), c, OPT_LABELS[o], el("span", "count", items.filter((i) => i.opts.includes(o)).length));
+    });
+    const sub = el("div", "subfilter",
+      el("fieldset", "", el("legend", "", "优化状态"), seg),
+      el("fieldset", "", el("legend", "", "优化方式（需同时满足）"), ...checks));
+    return [btn, sub];
   }));
+  $("taskCount").textContent = demos.length;
+  for (const b of document.querySelectorAll(".nav")) {
+    if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+}
+
+function videoTile(item) {
+  const d = item.demo;
   const btn = el("button", "",
-    thumb,
-    el("h2", "", d.name || NONE),
-    el("span", "id", d.id),
+    thumb(item.path, item.successPct),
+    el("h3", "", d.name || NONE),
+    optTags(item),
+    el("span", "meta", [...(d.machines || []), ...(d.stage || []), d.model].filter(Boolean).join(" · ") || item.name));
+  btn.type = "button";
+  btn.setAttribute("aria-label", `播放 ${d.name || d.id} 的 ${item.cat.label} 视频`);
+  btn.onclick = () => openDemo(d, item);
+  return el("li", "tile", btn);
+}
+
+function taskCard(d) {
+  const counts = CATEGORIES.map((c) => videoItems(d, c).length);
+  const first = CATEGORIES.flatMap((c) => videoItems(d, c))[0];
+  const btn = el("button", "",
+    el("h3", "", d.name || NONE),
     el("div", "tags", ...(d.machines || []).map((x) => el("span", "tag", x)), ...(d.stage || []).map((x) => el("span", "tag stage", x))),
     el("p", "desc", d.descriptionZh || d.descriptionEn || "暂无描述"),
-    mods);
+    el("div", "rates", ...CATEGORIES.map((c, i) => {
+      const r = (d.metrics || {})[c.metric];
+      return el("div", "", el("span", "", `${c.label} · ${counts[i]} 个视频`), isNum(r) ? el("b", "", r + "%") : el("span", "none", NONE));
+    })));
   btn.type = "button";
-  btn.setAttribute("aria-label", `查看 ${d.name || d.id} 的视频与指标`);
-  btn.onclick = () => openDemo(d);
+  btn.setAttribute("aria-label", `查看 ${d.name || d.id}`);
+  btn.onclick = () => openDemo(d, first);
   return el("li", "card", btn);
 }
 
-function panel(d, mod) {
-  const vids = videosOf(d, mod.key), r = rateOf(d, mod);
-  const head = el("div", "panel-head",
-    el("span", "", mod.label + " 成功率"),
-    isNum(r) ? el("span", "big", r + "%") : el("span", "none", NONE),
-    el("span", "none", `${vids.length} 个视频`));
-  if (!vids.length) {
-    const a = el("a", "", "去上传");
-    a.href = "manage.html";
-    return el("section", "", head, el("div", "empty-panel", `${mod.label} 还没有视频。`, a));
+function render() {
+  const cat = catOf(view), isSop = view === "sop", isGuide = view === "guide", page = isSop || isGuide;
+  $("toolbar").hidden = page; $("list").hidden = page; $("status").hidden = page; $("chips").hidden = page;
+  $("sopView").hidden = !isSop; $("guideView").hidden = !isGuide;
+  if (isGuide) {
+    $("viewEyebrow").textContent = "Upload / 上传说明";
+    $("viewTitle").textContent = "怎么上传 Demo";
+    $("viewSub").textContent = "上传需要什么、步骤、以及数据保存位置。";
+    return;
   }
-  return el("section", "", head, el("div", "videos", ...vids.map((v, i) => {
-    const video = el("video");
-    video.controls = true; video.playsInline = true; video.preload = i === 0 ? "metadata" : "none"; video.src = v.path;
-    return el("figure", "", video, el("figcaption", "", v.name || v.path));
-  })));
+  if (isSop) {
+    $("viewEyebrow").textContent = "Methods / 优化方法";
+    $("viewTitle").textContent = "优化方法 SOP";
+    $("viewSub").textContent = "训练、推理与控制优化的实验步骤；任务详情里的方法标签会跳到这里。";
+    $("sop-library").open = true;
+    return;
+  }
+  if (cat) {
+    const f = filters[cat.key];
+    const all = allItems(cat);
+    const rows = sortByRate(all.filter((i) => matchesCommon(i.demo) && matchesOpt(i, f)), (i) => i.successPct);
+    $("viewEyebrow").textContent = "Video / " + cat.label;
+    $("viewTitle").textContent = cat.label + " Demo 视频";
+    $("viewSub").textContent = "在左侧选择是否优化及优化方式，点击视频即可在页面内播放。";
+    const chips = [f.status === "base" ? "未优化" : f.status === "opt" ? "已优化" : null, ...[...f.opts].map((o) => OPT_LABELS[o])].filter(Boolean);
+    const clear = el("button", "link-btn", "清除");
+    clear.type = "button"; clear.onclick = () => { f.status = "all"; f.opts.clear(); renderNav(); render(); };
+    $("chips").replaceChildren(...(chips.length ? ["筛选：", ...chips.map((c) => el("span", "chip", c)), clear] : []));
+    $("list").replaceChildren(...rows.map(videoTile));
+    $("status").className = "";
+    $("status").textContent = rows.length ? `共 ${all.length} 个视频，显示 ${rows.length} 个` : "";
+    if (!rows.length) $("list").replaceChildren(el("li", "empty", all.length ? "没有符合条件的视频，请调整左侧优化条件或搜索。" : `还没有 ${cat.label} 视频，点击右上角上传。`));
+    return;
+  }
+  const rows = sortByRate(demos.filter(matchesCommon), (d) => (d.metrics || {}).successPct);
+  $("viewEyebrow").textContent = "Catalog / 任务目录";
+  $("viewTitle").textContent = "全部任务";
+  $("viewSub").textContent = "按任务查看两类 Demo 的成功率与视频数，排序按 VLA 成功率。";
+  $("chips").replaceChildren();
+  $("list").replaceChildren(...rows.map(taskCard));
+  $("status").className = "";
+  $("status").textContent = rows.length ? `共 ${demos.length} 个任务，显示 ${rows.length} 个` : "";
+  if (!rows.length) $("list").replaceChildren(el("li", "empty", "没有符合条件的任务，请调整搜索或筛选条件。"));
 }
 
-function openDemo(d) {
-  const m = d.metrics || {}, j = m.jerkPct || {}, raw = m.raw || {}, f = d.flags || {}, v = d.videos || {};
-  $("dlgId").textContent = d.id;
-  $("dlgTitle").textContent = d.name || NONE;
-  const area = el("div");
-  const tabs = MODULES.map((mod) => {
-    const b = el("button", "", mod.label, el("span", "n", videosOf(d, mod.key).length));
-    b.type = "button"; b.setAttribute("role", "tab");
-    b.onclick = () => select(mod);
-    return b;
-  });
-  function select(mod) {
-    for (const x of area.querySelectorAll("video")) x.pause();
-    MODULES.forEach((x, i) => tabs[i].setAttribute("aria-selected", String(x === mod)));
-    area.replaceChildren(panel(d, mod));
-  }
-  $("tabs").replaceChildren(...tabs);
-  select(MODULES.find((x) => videosOf(d, x.key).length) || MODULES[0]);
+function setView(v) {
+  view = v;
+  renderNav();
+  render();
+  window.scrollTo(0, 0);
+}
 
+function openDemo(d, focus) {
+  const m = d.metrics || {}, j = m.jerkPct || {}, raw = m.raw || {}, f = d.flags || {}, v = d.videos || {};
+  const items = CATEGORIES.flatMap((c) => videoItems(d, c));
+  $("dlgTitle").textContent = d.name || NONE;
+  const stage = el("div", "stage-player");
+  const strip = el("div", "strip");
+  function show(item) {
+    for (const x of $("dlg").querySelectorAll("video")) x.pause();
+    $("dlgEyebrow").textContent = (item ? item.cat.label + " Demo · " : "") + d.id;
+    if (!item) { stage.replaceChildren(el("div", "empty", "这个任务还没有视频。")); return; }
+    const video = el("video");
+    video.controls = true; video.playsInline = true; video.preload = "metadata"; video.src = item.path;
+    stage.replaceChildren(video, el("div", "now",
+      el("span", "tag", item.cat.label),
+      optTags(item),
+      el("span", "", "成功率 ", isNum(item.successPct) ? el("span", "big", item.successPct + "%") : el("span", "none", NONE)),
+      el("span", "meta", item.rateFromVideo ? "本视频实验" : "任务记录"),
+      el("span", "meta", item.name)));
+    for (const b of strip.children) b.setAttribute("aria-current", String(b._item === item));
+  }
+  for (const item of items) {
+    const b = el("button", "", thumb(item.path), el("span", "cap", `${item.cat.label} · ${item.opts.length ? item.opts.map((o) => OPT_LABELS[o]).join("+") : "未优化"}`));
+    b.type = "button"; b._item = item; b.onclick = () => show(item);
+    strip.append(b);
+  }
   const url = safeUrl(d.sourceUrl);
   const link = url ? el("a", "", "在飞书中打开") : el("span", "none", NONE);
   if (url) { link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+  const sops = el("div", "tags", ...FLAGS.filter(([k]) => f[k] === true).map(([k, label]) => {
+    const a = el("a", "tag", label + " SOP"); a.href = "#sop-" + k; return a;
+  }));
   $("dlgBody").replaceChildren(
+    stage,
+    items.length > 1 ? el("h4", "", `此任务全部视频（${items.length}）`) : "",
+    items.length > 1 ? strip : "",
+    d.descriptionZh || d.descriptionEn ? el("h4", "", "任务描述") : "",
     d.descriptionZh ? el("p", "", d.descriptionZh) : "",
     d.descriptionEn ? el("p", "none", d.descriptionEn) : "",
-    area,
-    el("h3", "", "全部指标"),
+    el("h4", "", "任务指标"),
     kv([
       ["模型", text(d.model)],
       ["负责人", text((d.owners || []).join("、"))],
       ["机器", text((d.machines || []).join("、"))],
       ["阶段", text((d.stage || []).join("、"))],
-      ...MODULES.map((mod) => [mod.label + " 成功率", metric(rateOf(d, mod), "%")]),
+      ...CATEGORIES.map((c) => [c.label + " 成功率", metric(m[c.metric], "%")]),
       ["平均完成时间", metric(m.completionSeconds, " 秒")],
-      ["Jerk RMS", metric(j.rms, "%")],
-      ["Jerk P95", metric(j.p95, "%")],
-      ["Jerk Peak", metric(j.peak, "%")],
+      ["Jerk RMS / P95 / Peak", el("span", "", metric(j.rms, "%"), " / ", metric(j.p95, "%"), " / ", metric(j.peak, "%"))],
       ...FLAGS.map(([k, label]) => [label, f[k] === true ? "是" : f[k] === false ? "否" : el("span", "none", NONE)]),
-      ["优化方法 SOP", methodTags(d)],
-    ], "kv"),
+      ["优化方法 SOP", sops.children.length ? sops : el("span", "none", "无")],
+    ]),
     el("p", "none", "Jerk 为相对示教对应中位数的百分比，100% 表示与示教相同。"),
-    el("h3", "", "原记录"),
+    el("h4", "", "原记录"),
     kv([
       ["原文·成功率", text(raw.success)],
       ["原文·完成时间", text(raw.time)],
@@ -432,48 +605,25 @@ function openDemo(d) {
       ["飞书附件", list([...(v.demo || []), ...(v.codePolicy || [])], "无")],
       ["记录 ID", d.id],
       ["飞书原记录", link],
-    ], "kv"));
+    ]));
+  show(focus || items[0]);
   $("dlg").showModal();
   $("dlg").scrollTop = 0;
-}
-
-function render() {
-  const q = $("q").value.trim().toLowerCase(), mc = $("machine").value, st = $("stage").value, sort = $("sort").value;
-  let rows = demos.filter((d) =>
-    (!q || [d.name, d.descriptionZh, d.descriptionEn].some((s) => typeof s === "string" && s.toLowerCase().includes(q))) &&
-    (!mc || (d.machines || []).includes(mc)) &&
-    (!st || (d.stage || []).includes(st)));
-  if (sort === "video") {
-    rows = rows.slice().sort((a, b) => videoCount(b) - videoCount(a));
-  } else if (sort) {
-    const sign = sort === "asc" ? 1 : -1;
-    // Stable sort; records without a success rate always go last.
-    rows = rows.slice().sort((a, b) => {
-      const x = a.metrics && a.metrics.successPct, y = b.metrics && b.metrics.successPct;
-      if (!isNum(x) || !isNum(y)) return isNum(x) ? -1 : isNum(y) ? 1 : 0;
-      return sign * (x - y);
-    });
-  }
-  $("list").replaceChildren(...rows.map(card));
-  $("status").className = "";
-  $("status").textContent = rows.length ? `共 ${demos.length} 条，显示 ${rows.length} 条` : "没有符合条件的 Demo，请调整搜索或筛选条件。";
 }
 
 function fillOptions(id, field) {
   const vals = [...new Set(demos.flatMap((d) => d[field] || []))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   for (const v of vals) { const o = el("option", "", v); o.value = v; $(id).append(o); }
 }
-function fillLegend() {
-  $("legend").replaceChildren(...MODULES.map((mod) => {
-    const withVideo = demos.filter((d) => videosOf(d, mod.key).length).length;
-    const withRate = demos.filter((d) => isNum(rateOf(d, mod))).length;
-    return el("li", "", el("b", "", withVideo), `${mod.label} 有视频`, el("span", "none", `（${withRate} 条有成功率）`));
-  }));
-}
 
 $("close").onclick = () => $("dlg").close();
 $("dlg").addEventListener("close", () => { for (const x of $("dlg").querySelectorAll("video")) x.pause(); });
 $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+document.querySelector(".side").addEventListener("click", (e) => {
+  const b = e.target.closest(".nav[data-view]");
+  if (b) setView(b.dataset.view);
+});
+for (const id of ["q", "machine", "stage", "sort"]) $(id).addEventListener("input", render);
 
 async function load() {
   $("status").className = "";
@@ -487,13 +637,13 @@ async function load() {
     await applyUpdates(demos);
     fillOptions("machine", "machines");
     fillOptions("stage", "stage");
-    fillLegend();
-    for (const id of ["q", "machine", "stage", "sort"]) $(id).addEventListener("input", render);
+    renderNav();
     render();
   } catch (e) {
-    const retry = el("button", "", "重试");
+    const retry = el("button", "plain", "重试");
     retry.type = "button";
     retry.onclick = load;
+    $("viewTitle").textContent = "加载失败";
     $("status").className = "error";
     $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 server.py 后访问。 `, retry);
   }
@@ -501,23 +651,24 @@ async function load() {
 function openMethod(hash) {
   if (!hash.startsWith("#sop-")) return;
   const target = document.getElementById(hash.slice(1));
-  if (target === $("sop-library")) {
-    target.open = true;
-    return;
-  }
-  if (!target || !target.classList.contains("method")) return;
+  if (!target || (target !== $("sop-library") && !target.classList.contains("method"))) return;
   if ($("dlg").open) $("dlg").close();
-  $("sop-library").open = true;
+  if (view !== "sop") setView("sop");
   target.open = true;
-  target.scrollIntoView();
+  if (target.scrollIntoView) target.scrollIntoView();
 }
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href^='#sop-']");
   if (link) openMethod(link.hash);
 });
-window.addEventListener("hashchange", () => openMethod(location.hash));
-openMethod(location.hash);
-load();
+// #demo, #codePolicy, #guide, #tasks, #sop open that sidebar view (used by links from manage.html).
+function openHash() {
+  const v = location.hash.slice(1);
+  if (["guide", "tasks", "sop", ...CATEGORIES.map((c) => c.key)].includes(v)) setView(v);
+  else openMethod(location.hash);
+}
+window.addEventListener("hashchange", openHash);
+load().then(openHash);
 </script>
 </body>
 </html>
