@@ -2,6 +2,7 @@
 const CATEGORIES = [
   { key: "demo", label: "VLA", metric: "successPct", opts: ["finetune", "rtc", "rl", "bspline", "smooth"] },
   { key: "codePolicy", label: "Code Policy", metric: "codePolicySuccessPct", opts: ["harness", "rl", "smooth"] },
+  { key: "codeSkill", label: "Code Skill", metric: "codeSkillSuccessPct", opts: [] },
 ];
 const OPT_LABELS = { finetune: "Finetune", rtc: "改良 RTC", rl: "RL 后训练", bspline: "B-Spline Policy",
   smooth: "RL 控制丝滑提速", harness: "Harness（CaP/RUA）" };

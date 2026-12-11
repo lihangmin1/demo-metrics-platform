@@ -61,31 +61,29 @@
   #status.error { color: var(--red); }
   button.plain { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 7px 14px; font-weight: 600; }
   button.plain:hover { background: var(--mint); }
-  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .tile, .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; min-width: 0; transition: box-shadow .15s, transform .15s; }
-  .tile:hover, .card:hover { box-shadow: 0 6px 24px #142b2314; transform: translateY(-1px); }
-  .tile > button, .card > button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 0 0 14px; flex: 1; min-width: 0; }
-  .tile > button:focus-visible, .card > button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-  .tile > button > :not(.thumb), .card > button > * { margin-left: 14px; margin-right: 14px; }
-  .card > button { padding-top: 14px; }
+  .rows { list-style: none; padding: 0; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .rows > li + li { border-top: 1px solid var(--line); }
+  .row-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto auto 18px; align-items: center; gap: 16px; width: 100%; padding: 13px 18px; }
+  .row-btn:hover { background: #fbfcfb; }
+  .row-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .row-btn h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+  .row-btn .tags { margin-top: 3px; }
+  .row-rate { text-align: right; min-width: 92px; }
+  .row-rate b { font-size: 17px; }
+  .row-rate span { display: block; font-size: 11px; color: var(--muted); }
+  .row-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .chev { color: var(--muted); font-size: 18px; }
   .thumb { position: relative; aspect-ratio: 16 / 9; background: #14232a; display: grid; place-items: center; color: #9fb1a7; font-size: 13px; margin-bottom: 4px; }
   .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .play { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #ffffffe0; color: var(--green); display: grid; place-items: center; font-size: 16px; padding-left: 3px; }
-  .rate-badge { position: absolute; right: 8px; top: 8px; background: #10271ecc; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
-  .rate-badge.none { background: #10271e80; font-weight: 400; }
-  .tile h3, .card h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
   .meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-  .desc { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tags { display: flex; flex-wrap: wrap; gap: 4px; }
   .tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: var(--mint); color: var(--green); }
   .tag.stage { background: var(--sand); color: var(--amber); }
   .tag.base { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-  .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
-  .rates div { border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
-  .rates span { display: block; font-size: 11px; color: var(--muted); }
-  .rates b { font-size: 15px; }
   .none { color: var(--muted); font-weight: 400; font-size: 13px; }
-  .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 36px; text-align: center; color: var(--muted); background: #fff; }
+  .empty { padding: 36px; text-align: center; color: var(--muted); background: #fff; }
+  .stage-player .empty { border: 1px dashed var(--line); border-radius: 12px; }
   #sop-library { background: #fff; border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; }
   .method { border-top: 1px solid var(--line); padding: 8px 0; }
   .method p, .method ol { margin: 6px 0; }
@@ -107,6 +105,7 @@
   .strip button:focus-visible { outline: 2px solid var(--green); }
   .strip .thumb { margin: 0; }
   .strip .cap { padding: 4px 8px; display: block; overflow-wrap: anywhere; }
+  .dlg-body .desc-text { white-space: pre-line; }
   .dlg-body h4 { font-size: 13px; margin: 22px 0 6px; color: var(--muted); letter-spacing: 1px; }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; font-size: 13px; }
   .kv dt { color: var(--muted); }
@@ -126,7 +125,8 @@
     .content { padding: 18px 14px 30px; }
     .toolbar { grid-template-columns: 1fr 1fr; }
     .toolbar label:first-child { grid-column: 1 / -1; }
-    .grid { grid-template-columns: 1fr; }
+    .row-btn { grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; padding: 12px 14px; }
+    .row-count { display: none; }
     dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; border-radius: 0; margin: 0; }
     .dlg-head, .dlg-body { padding-left: 14px; padding-right: 14px; }
     .kv { grid-template-columns: 1fr; }
@@ -147,6 +147,7 @@
     </div>
     <div class="side-group">
       <p class="eyebrow">上传</p>
+      <a class="nav" href="manage.html#create">＋ 发布任务</a>
       <a class="nav" href="manage.html">＋ 上传视频与指标</a>
       <button type="button" class="nav" data-view="guide">上传说明与要求</button>
     </div>
@@ -172,15 +173,15 @@
     </div>
     <div class="chips" id="chips"></div>
     <p id="status" role="status" aria-live="polite">加载中…</p>
-    <ul class="grid" id="list"></ul>
+    <ul class="rows" id="list"></ul>
     <section id="guideView" class="guide" hidden>
       <div class="guide-card">
         <h2>上传前需要准备</h2>
         <ul>
           <li><b>本机服务</b>：在仓库根目录运行 <code>python3 server.py</code>，用 <code>http://127.0.0.1:8765/</code> 打开平台；用其他方式打开时无法上传。</li>
           <li><b>视频文件</b>：MP4 或 WebM，单个不超过 50 MiB，可一次选多个。</li>
-          <li><b>所属任务</b>：飞书 Demo List 已有的任务直接搜索选择；没有的可在上传页新建。</li>
-          <li><b>类别</b>：VLA 或 Code Policy。</li>
+          <li><b>所属任务</b>：已有任务直接搜索选择；没有的先点左侧「＋ 发布任务」，填写任务名称和描述。</li>
+          <li><b>类别</b>：VLA、Code Policy 或 Code Skill。</li>
           <li><b>优化方式</b>：VLA 可选 Finetune、改良 RTC、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy 可选 Harness（CaP/RUA）、RL 后训练、RL 控制丝滑提速。都不选即为未优化版本。</li>
           <li><b>成功率</b>（可选）：这批视频对应实验的成功率，0–100。</li>
         </ul>
@@ -200,14 +201,13 @@
         <ul>
           <li>视频保存到仓库 <code>media/</code>，按内容哈希命名；同一文件重复上传不会多占空间。</li>
           <li>类别、优化方式、成功率写入 <code>data/updates.json</code>，新建的任务写入 <code>data/custom-demos.json</code>。</li>
-          <li>不会回写飞书。飞书表格里的原视频可用 <code>python3 scripts/sync_videos.py demo-source.ndjson</code> 同步下来，它们按飞书勾选的方法自动归类。</li>
-          <li>需要同事也能看到时，提交并推送上述文件。</li>
+                    <li>需要同事也能看到时，提交并推送上述文件。</li>
         </ul>
       </div>
     </section>
     <section id="sopView" hidden>
   <details id="sop-library"><summary><strong>优化方法 SOP</strong> · 训练、推理与控制</summary>
-    <p>卡片按飞书已勾选的方法关联 SOP。以下步骤用于设计与复核实验，各次运行采用的配置以原记录为准。</p>
+    <p>以下步骤用于设计与复核实验。</p>
     <p>每次对照只改变一个因素。固定机型、场景、起始位姿、负载、基线版本及评测回合。记录尝试数、成功数和计时起止事件，完成时间按成功回合统计，同时报告超时数。</p>
     <p>计算下发 jerk 时固定关节、采样频率、差分及滤波方式。RMS、P95（绝对值）和绝对峰值分别除以示教中对应指标的中位数，再乘以 100%。基准为零或缺失时保留原始值和单位。跟随性用时间对齐的 control 与实机反馈 state 单独衡量。</p>
     <h3>Demo List 优化方法</h3>
@@ -248,33 +248,30 @@ bash run.sh check
 log=&quot;train-$(date +%Y%m%d-%H%M%S).log&quot;
 nohup bash run.sh train &gt; &quot;$log&quot; 2&gt;&amp;1 &lt; /dev/null &amp;
 tail -f &quot;$log&quot;</code></pre>
-<p>检查输出中的轨迹数、任务指令、动作块、RTC 配置和保存目录。训练会先计算归一化统计；日志出现 Step 和 loss 后可确认已开始更新。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcniqSTQwCtGRQAfjABjKSyje">飞书原文 · 完整 train.yaml 与启动命令</a></p>
+<p>检查输出中的轨迹数、任务指令、动作块、RTC 配置和保存目录。训练会先计算归一化统计；日志出现 Step 和 loss 后可确认已开始更新。</p>
 <h4>3. 加载检查点，启动异步推理</h4>
     <p>从 <code>&lt;checkpoint_root&gt;/pi05_yam/&lt;experiment&gt;/</code> 选择经验证的检查点，连同该实验的 assets 归一化统计和 <code>runs/&lt;experiment&gt;/effective.yaml</code> 交给推理端。将下方工程目录和检查点替换为部署机实际路径。</p>
 <pre><code>cd /home/ziyu/ziyu/Project/RhOSPolicy
 
 bash scripts/pi05_rtc serve \
   --checkpoint &quot;模型checkpoint文件夹的完整路径&quot;</code></pre>
-<p>核对相机映射、动作维度和反归一化。使用前缀训练的 checkpoint 时，在支持该模式的测评工作台选「异步推理 + 训练 RTC」。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcnFlIAJBlwBPrSKtBVjfF6mg">飞书原文 · 启动客户端</a></p>
-<p>预热后测量从观测时间轴起点到新块可供切换的耗时。用高分位耗时加调度余量作为预算，按 <code>d = ceil(预算秒数 × 动作频率)</code> 取整。原执行器以 30 Hz 预测 50 点，每块执行 15 步，固定 d=4，覆盖约 133 ms；错过切换期限会拒绝新块并要求 SAFE_HOLD。部署前核对执行器版本，另行记录 control 到 state 的跟随延迟。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnlBX7HCuR1ln1juoGIxjNLf">飞书原文 · delay 与超时处理</a></p>
+<p>核对相机映射、动作维度和反归一化。使用前缀训练的 checkpoint 时，在支持该模式的测评工作台选「异步推理 + 训练 RTC」。</p>
+<p>预热后测量从观测时间轴起点到新块可供切换的耗时。用高分位耗时加调度余量作为预算，按 <code>d = ceil(预算秒数 × 动作频率)</code> 取整。原执行器以 30 Hz 预测 50 点，每块执行 15 步，固定 d=4，覆盖约 133 ms；错过切换期限会拒绝新块并要求 SAFE_HOLD。部署前核对执行器版本，另行记录 control 到 state 的跟随延迟。</p>
 <h4>4. 复现离线动作块对照</h4>
-    <p>使用原文另录的 episode 0，保存每次推理的原始动作块。首块取 <code>[0:15]</code>，后续跳过已知的 4 点前缀，取 <code>[4:19]</code>，按 30 Hz 拼接。历史 checkpoint 使用了当时全部示范；另录的这一条只用于离线检查。</p>
-    <p>用同一份原始输出比较原始、仅重叠、仅拟合和两项组合。原文使用 K=8，对同一执行时刻的重叠预测按 w=(k+1)/(K+1) 融合；逐块拟合取 λ=5，惩罚项使用未除以 Δt³ 的三阶差分。保持已承诺前缀。复算右臂 J2 时去掉前 2 秒，保持 30 Hz，分别统计块内和边界 jerk。</p>
-<p><a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnVLnViMsCbPMvvsVLxoB18E">飞书原文 · 重叠权重与拟合参数</a></p>
+    <p>使用另录的 episode 0，保存每次推理的原始动作块。首块取 <code>[0:15]</code>，后续跳过已知的 4 点前缀，取 <code>[4:19]</code>，按 30 Hz 拼接。历史 checkpoint 使用了当时全部示范；另录的这一条只用于离线检查。</p>
+    <p>用同一份原始输出比较原始、仅重叠、仅拟合和两项组合。使用 K=8，对同一执行时刻的重叠预测按 w=(k+1)/(K+1) 融合；逐块拟合取 λ=5，惩罚项使用未除以 Δt³ 的三阶差分。保持已承诺前缀。复算右臂 J2 时去掉前 2 秒，保持 30 Hz，分别统计块内和边界 jerk。</p>
 <h4>5. 实机运行与归档</h4>
     <p>固定任务、参考摆放、回合数和结束条件，分别运行原版与修改后 RTC。每轮在工作台核对 checkpoint 和模式，结束后回放并标记成败，保存评分后下载整轮包。记录成功数／尝试数，统一完成时间的起止条件；工作台的动作执行时长与整轮 wall_time_seconds 分列。</p>
-    <p>从 inference.jsonl 取模型输出，从 execution.jsonl 核对执行记录，关联关节记录核对实际下发和反馈。按时间戳对齐，用同类下发指令分别计算块边界和整段 jerk。历史表中块边界 jerk RMS 从 390.08 降到 64.76（−83.40%），整段从 175.20 降到 110.93（−36.68%）。这些数值用于核对该次实验。</p>
-    <p><a href="https://scnwi7b7vg8i.feishu.cn/docx/BD6Yd1VfyoYwc4xu8PecUvGfnMb">飞书原文 · 工作台操作与归档字段</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">原版与修改后 RTC 指标表</a></p>
+    <p>从 inference.jsonl 取模型输出，从 execution.jsonl 核对执行记录，关联关节记录核对实际下发和反馈。按时间戳对齐，用同类下发指令分别计算块边界和整段 jerk。历史表中块边界 jerk RMS 从 390.08 降到 64.76（−83.40%），整段从 175.20 降到 110.93（−36.68%）。</p>
   </details>
 <details id="sop-dagger" class="method"><summary>DAgger · 部署后接管与纠偏数据采集</summary>
     <p>先让现有策略自主运行，记录它在哪个摆放位置、哪个子任务第一次出错。用这些失效状态采集人工纠正轨迹，供下一轮模仿学习使用。</p>
     <ol>
       <li>先按原布局重复测试，再改变物体位姿、放置区、背景或光照。逐点记录环境条件和现象，例如首次抓偏或仍朝旧位置放置。</li>
       <li>每个失效点采两类有效轨迹，各 2～3 条。提前介入用于示范正确路径；初错即救要求在首次明显偏离时接管，从当前位置就近纠偏。完成当前子任务、确认夹持或放置稳定后交还模型。</li>
-      <li>静态场景稳定后再测动态追踪。目标仍在视野与工作区内时，观察模型能否自主重新对准。介入过晚、拉回起点重来、人工操作失误、严重遮挡或交还后失稳的轨迹，按原指南作废重采。</li>
+      <li>静态场景稳定后再测动态追踪。目标仍在视野与工作区内时，观察模型能否自主重新对准。介入过晚、拉回起点重来、人工操作失误、严重遮挡或交还后失稳的轨迹，作废重采。</li>
     </ol>
     <p>平台复测建议：记录失效点、介入类型和接管区间，复测时分别统计自主成功率与人工接管率。人工协助完成的回合单独计数。</p>
-    <p><a href="https://sii-czxy.feishu.cn/wiki/YJnCwdYuKidZiwk2jHoceZQPnyb">飞书原文 · 具身策略 DAgger 数据采集操作指南（SOP）</a></p>
   </details>
 <details id="sop-rl" class="method"><summary>RL 后训练（以 RECAP 为例）</summary>
     <p>SFT 策略已可运行，已有成功、失败和人工接管轨迹。</p>
@@ -341,10 +338,9 @@ bash scripts/pi05_rtc serve \
       <li>在同一采样频率下比较 jerk、端点误差和过冲，检查接触与释放时刻是否偏移。</li>
     </ol>
   </details>
-<p>操作参考 · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg">Demo SOP</a> · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg">Demo 流程化训练及推理</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">RTC jerk 指标对比</a></p>
   </details>
     </section>
-    <footer><span>RhOS Policy / Demo metrics</span><span>数据来自飞书 Demo List；视频保存在本机仓库 media/。</span></footer>
+    <footer><span>RhOS Policy / Demo metrics</span></footer>
   </div>
 </div>
 <dialog id="dlg" aria-labelledby="dlgTitle">
@@ -384,24 +380,17 @@ function metric(v, unit) {
 function text(v) {
   return v === null || v === undefined || v === "" ? el("span", "none", NONE) : el("span", "", v);
 }
-function list(arr, empty) {
-  if (!Array.isArray(arr) || !arr.length) return el("span", "none", empty);
-  return el("ul", "", ...arr.map((x) => el("li", "", x)));
-}
 function kv(pairs) {
   const dl = el("dl", "kv");
   for (const [k, v] of pairs) dl.append(el("dt", "", k), el("dd", "", v));
   return dl;
 }
-function safeUrl(u) {
-  try { const p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch { return null; }
-}
 const catOf = (key) => CATEGORIES.find((c) => c.key === key);
 const allItems = (cat) => demos.flatMap((d) => videoItems(d, cat));
 function optTags(item) {
-  return el("div", "tags", ...(item.opts.length ? item.opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : [el("span", "tag base", "未优化")]));
+  return el("div", "tags", ...(item.opts.length ? item.opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : item.cat.opts.length ? [el("span", "tag base", "未优化")] : []));
 }
-function thumb(path, rate) {
+function thumb(path) {
   const t = el("div", "thumb");
   if (path) {
     const v = el("video");
@@ -410,7 +399,6 @@ function thumb(path, rate) {
   } else {
     t.append("暂无视频");
   }
-  if (rate !== undefined) t.append(isNum(rate) ? el("span", "rate-badge", "成功率 " + rate + "%") : el("span", "rate-badge none", "成功率未记录"));
   return t;
 }
 function matchesCommon(d) {
@@ -440,7 +428,7 @@ function renderNav() {
     const items = allItems(cat);
     const btn = el("button", "nav", cat.label + " Demo", el("span", "count", items.length));
     btn.type = "button"; btn.dataset.view = cat.key;
-    if (view !== cat.key) return [btn];
+    if (view !== cat.key || !cat.opts.length) return [btn];
     const f = filters[cat.key];
     const seg = el("div", "seg");
     for (const [val, label] of [["all", "全部"], ["base", "未优化"], ["opt", "已优化"]]) {
@@ -464,34 +452,34 @@ function renderNav() {
   }
 }
 
-function videoTile(item) {
-  const d = item.demo;
-  const btn = el("button", "",
-    thumb(item.path, item.successPct),
-    el("h3", "", d.name || NONE),
-    optTags(item),
-    el("span", "meta", [...(d.machines || []), ...(d.stage || []), d.model].filter(Boolean).join(" · ") || item.name));
+const maxRate = (rates) => rates.filter(isNum).reduce((m, r) => (isNum(m) && m > r ? m : r), undefined);
+const machineStage = (d) => [...(d.machines || []), ...(d.stage || [])].join(" · ");
+
+// One compact row per Demo: name and summary only; videos and description open on click.
+function row(d, title, tagNodes, rateLabel, rate, count, onClick) {
+  const btn = el("button", "row-btn",
+    el("div", "", el("h3", "", title), tagNodes),
+    el("span", "row-count", count),
+    el("div", "row-rate", isNum(rate) ? el("b", "", rate + "%") : el("span", "none", NONE), el("span", "", rateLabel)),
+    el("span", "chev", "›"));
   btn.type = "button";
-  btn.setAttribute("aria-label", `播放 ${d.name || d.id} 的 ${item.cat.label} 视频`);
-  btn.onclick = () => openDemo(d, item);
-  return el("li", "tile", btn);
+  btn.setAttribute("aria-label", `查看 ${title}`);
+  btn.onclick = onClick;
+  return el("li", "", btn);
 }
 
-function taskCard(d) {
-  const counts = CATEGORIES.map((c) => videoItems(d, c).length);
-  const first = CATEGORIES.flatMap((c) => videoItems(d, c))[0];
-  const btn = el("button", "",
-    el("h3", "", d.name || NONE),
-    el("div", "tags", ...(d.machines || []).map((x) => el("span", "tag", x)), ...(d.stage || []).map((x) => el("span", "tag stage", x))),
-    el("p", "desc", d.descriptionZh || d.descriptionEn || "暂无描述"),
-    el("div", "rates", ...CATEGORIES.map((c, i) => {
-      const r = (d.metrics || {})[c.metric];
-      return el("div", "", el("span", "", `${c.label} · ${counts[i]} 个视频`), isNum(r) ? el("b", "", r + "%") : el("span", "none", NONE));
-    })));
-  btn.type = "button";
-  btn.setAttribute("aria-label", `查看 ${d.name || d.id}`);
-  btn.onclick = () => openDemo(d, first);
-  return el("li", "card", btn);
+function demoRow(d, items) {
+  const opts = [...new Set(items.flatMap((i) => i.opts))];
+  const tags = el("div", "tags",
+    ...(opts.length ? opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : items[0].cat.opts.length ? [el("span", "tag base", "未优化")] : []),
+    machineStage(d) ? el("span", "meta", machineStage(d)) : "");
+  return row(d, d.name || NONE, tags, "成功率", maxRate(items.map((i) => i.successPct)), `${items.length} 个视频`, () => openDemo(d, items[0]));
+}
+
+function taskRow(d) {
+  const items = CATEGORIES.flatMap((c) => videoItems(d, c));
+  const tags = el("div", "tags", ...(d.stage || []).map((x) => el("span", "tag stage", x)), ...(d.machines || []).map((x) => el("span", "tag", x)));
+  return row(d, d.name || NONE, tags, "VLA 成功率", (d.metrics || {}).successPct, items.length ? `${items.length} 个视频` : "无视频", () => openDemo(d, items[0]));
 }
 
 function render() {
@@ -514,17 +502,20 @@ function render() {
   if (cat) {
     const f = filters[cat.key];
     const all = allItems(cat);
-    const rows = sortByRate(all.filter((i) => matchesCommon(i.demo) && matchesOpt(i, f)), (i) => i.successPct);
+    const hits = all.filter((i) => matchesCommon(i.demo) && matchesOpt(i, f));
+    // Group matching videos by Demo, keeping first-seen order.
+    const groups = [...hits.reduce((m, i) => m.set(i.demo, [...(m.get(i.demo) || []), i]), new Map())];
+    const rows = sortByRate(groups, ([, items]) => maxRate(items.map((i) => i.successPct)));
     $("viewEyebrow").textContent = "Video / " + cat.label;
     $("viewTitle").textContent = cat.label + " Demo 视频";
-    $("viewSub").textContent = "在左侧选择是否优化及优化方式，点击视频即可在页面内播放。";
+    $("viewSub").textContent = cat.opts.length ? "在左侧选择是否优化及优化方式；点击 Demo 查看视频与简介。" : "点击 Demo 查看视频与做法。";
     const chips = [f.status === "base" ? "未优化" : f.status === "opt" ? "已优化" : null, ...[...f.opts].map((o) => OPT_LABELS[o])].filter(Boolean);
     const clear = el("button", "link-btn", "清除");
     clear.type = "button"; clear.onclick = () => { f.status = "all"; f.opts.clear(); renderNav(); render(); };
     $("chips").replaceChildren(...(chips.length ? ["筛选：", ...chips.map((c) => el("span", "chip", c)), clear] : []));
-    $("list").replaceChildren(...rows.map(videoTile));
+    $("list").replaceChildren(...rows.map(([d, items]) => demoRow(d, items)));
     $("status").className = "";
-    $("status").textContent = rows.length ? `共 ${all.length} 个视频，显示 ${rows.length} 个` : "";
+    $("status").textContent = rows.length ? `${rows.length} 个 Demo · ${hits.length} 个视频（共 ${all.length} 个）` : "";
     if (!rows.length) $("list").replaceChildren(el("li", "empty", all.length ? "没有符合条件的视频，请调整左侧优化条件或搜索。" : `还没有 ${cat.label} 视频，点击右上角上传。`));
     return;
   }
@@ -533,7 +524,7 @@ function render() {
   $("viewTitle").textContent = "全部任务";
   $("viewSub").textContent = "按任务查看两类 Demo 的成功率与视频数，排序按 VLA 成功率。";
   $("chips").replaceChildren();
-  $("list").replaceChildren(...rows.map(taskCard));
+  $("list").replaceChildren(...rows.map(taskRow));
   $("status").className = "";
   $("status").textContent = rows.length ? `共 ${demos.length} 个任务，显示 ${rows.length} 个` : "";
   if (!rows.length) $("list").replaceChildren(el("li", "empty", "没有符合条件的任务，请调整搜索或筛选条件。"));
@@ -547,7 +538,7 @@ function setView(v) {
 }
 
 function openDemo(d, focus) {
-  const m = d.metrics || {}, j = m.jerkPct || {}, raw = m.raw || {}, f = d.flags || {}, v = d.videos || {};
+  const m = d.metrics || {}, j = m.jerkPct || {}, f = d.flags || {};
   const items = CATEGORIES.flatMap((c) => videoItems(d, c));
   $("dlgTitle").textContent = d.name || NONE;
   const stage = el("div", "stage-player");
@@ -567,13 +558,10 @@ function openDemo(d, focus) {
     for (const b of strip.children) b.setAttribute("aria-current", String(b._item === item));
   }
   for (const item of items) {
-    const b = el("button", "", thumb(item.path), el("span", "cap", `${item.cat.label} · ${item.opts.length ? item.opts.map((o) => OPT_LABELS[o]).join("+") : "未优化"}`));
+    const b = el("button", "", thumb(item.path), el("span", "cap", item.cat.label + (item.opts.length ? " · " + item.opts.map((o) => OPT_LABELS[o]).join("+") : item.cat.opts.length ? " · 未优化" : "")));
     b.type = "button"; b._item = item; b.onclick = () => show(item);
     strip.append(b);
   }
-  const url = safeUrl(d.sourceUrl);
-  const link = url ? el("a", "", "在飞书中打开") : el("span", "none", NONE);
-  if (url) { link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
   const sops = el("div", "tags", ...FLAGS.filter(([k]) => f[k] === true).map(([k, label]) => {
     const a = el("a", "tag", label + " SOP"); a.href = "#sop-" + k; return a;
   }));
@@ -582,7 +570,7 @@ function openDemo(d, focus) {
     items.length > 1 ? el("h4", "", `此任务全部视频（${items.length}）`) : "",
     items.length > 1 ? strip : "",
     d.descriptionZh || d.descriptionEn ? el("h4", "", "任务描述") : "",
-    d.descriptionZh ? el("p", "", d.descriptionZh) : "",
+    d.descriptionZh ? el("p", "desc-text", d.descriptionZh) : "",
     d.descriptionEn ? el("p", "none", d.descriptionEn) : "",
     el("h4", "", "任务指标"),
     kv([
@@ -595,16 +583,6 @@ function openDemo(d, focus) {
       ["Jerk RMS / P95 / Peak", el("span", "", metric(j.rms, "%"), " / ", metric(j.p95, "%"), " / ", metric(j.peak, "%"))],
       ...FLAGS.map(([k, label]) => [label, f[k] === true ? "是" : f[k] === false ? "否" : el("span", "none", NONE)]),
       ["优化方法 SOP", sops.children.length ? sops : el("span", "none", "无")],
-    ]),
-    el("p", "none", "Jerk 为相对示教对应中位数的百分比，100% 表示与示教相同。"),
-    el("h4", "", "原记录"),
-    kv([
-      ["原文·成功率", text(raw.success)],
-      ["原文·完成时间", text(raw.time)],
-      ["原文·平滑性", text(raw.jerk)],
-      ["飞书附件", list([...(v.demo || []), ...(v.codePolicy || [])], "无")],
-      ["记录 ID", d.id],
-      ["飞书原记录", link],
     ]));
   show(focus || items[0]);
   $("dlg").showModal();

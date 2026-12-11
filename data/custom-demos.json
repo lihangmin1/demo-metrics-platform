@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "id": "local-6a1c2f0e-3b5d-4c7a-9e21-7d4f0b8a1c55",
+    "name": "双臂垃圾分拣",
+    "descriptionZh": "用 garbage-sorting-clean-build Skill 配合工具包（工位配置、模型、底层 SDK、录制 RGB-D 样例），让 Codex 在空工程中生成双臂六桶分拣程序和中文网页操作台。\n做法：\n1. 解压 Skill＋工具包，准备空的 app/ 目录，用 Codex 打开整个工程。\n2. 让 Codex 读取 SKILL.md 和工位输入配置表.csv，在 app/ 中从零生成分拣程序与网页操作台，入口 app/station。\n3. 运行 ./station，在网页用模拟模式跑通三件，再用随包 RGB-D 样例验证模型推理。\n4. 现场：只读路径预检 → 监督单件低速取放 → 左右臂多件循环；支持清台、停止和单臂回 Home。\n换工位时按配置表更新相机与机械臂身份、外参、Home、桶位示教和碰撞几何。生成框架约用 1,000 万 Token（GPT-6.2 Sol，估算 $5.30）。"
+  }
+]

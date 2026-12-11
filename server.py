@@ -15,9 +15,10 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parent
 LIMIT = 50 * 1024 * 1024
 UPDATE_LOCK = Lock()
-METRICS = {"successPct", "codePolicySuccessPct", "completionSeconds", "rms", "p95", "peak"}
+METRICS = {"successPct", "codePolicySuccessPct", "codeSkillSuccessPct", "completionSeconds", "rms", "p95", "peak"}
 # Video category -> optimization methods it may be tagged with. Mirrors CATEGORIES in integration.js.
-OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness", "rl", "smooth"}}
+OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness", "rl", "smooth"},
+        "codeSkill": set()}
 
 
 class Editor(SimpleHTTPRequestHandler):

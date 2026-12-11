@@ -68,6 +68,7 @@
   #msg { display: block; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 8px; box-shadow: 0 5px 30px #142b2333; max-width: 90vw; }
   #msg:empty { display: none; }
   #msg.error { background: var(--red); }
+  [hidden] { display: none !important; }
   @media (max-width: 860px) {
     .shell { grid-template-columns: 1fr; }
     .side { border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
@@ -97,7 +98,8 @@
   </div>
   <div class="side-group">
     <p class="eyebrow">上传</p>
-    <a class="nav" href="manage.html" aria-current="page">＋ 上传视频与指标</a>
+    <a class="nav" href="#create" id="navCreate">＋ 发布任务</a>
+    <a class="nav" href="manage.html" id="navUpload">＋ 上传视频与指标</a>
     <a class="nav" href="./#guide">上传说明与要求</a>
   </div>
   <div class="side-group">
@@ -109,18 +111,18 @@
 <main>
   <p class="eyebrow">Upload / 录入</p>
   <h1>上传视频与录入指标</h1>
-  <p class="sub">先选择任务，再上传视频并标注类别、优化方式和本次成功率。数据保存在本机仓库，不会回写飞书。<a href="./#guide">查看上传说明</a></p>
+  <p class="sub">先选择任务，再上传视频并标注类别、优化方式和本次成功率。<a href="./#guide">查看上传说明</a></p>
 
   <section class="panel" aria-labelledby="s1">
     <h2 id="s1"><span class="step">1</span>选择任务</h2>
-    <p class="hint">可按名称搜索；没有的任务可以新建。</p>
+    <p class="hint">可按名称搜索；没有的任务先在下方发布。</p>
     <div class="picker">
       <label class="field">搜索<input id="find" type="search" placeholder="输入任务名称或记录 ID"></label>
       <label class="field">任务<select id="demo"></select></label>
     </div>
     <div class="selected" id="selected"></div>
-    <details class="create">
-      <summary>＋ 新建任务</summary>
+    <details class="create" id="createBox">
+      <summary>＋ 发布新任务</summary>
       <form id="create">
         <div class="row" style="margin-top:12px">
           <label class="field">任务名称<input type="text" name="name" maxlength="160" required></label>
@@ -135,7 +137,7 @@
     <h2 id="s2"><span class="step">2</span>上传视频</h2>
     <p class="hint">支持 MP4 / WebM，每个最大 50 MiB，可一次选多个。同一批视频使用相同的类别、优化方式和成功率。</p>
     <div class="seg" id="kind"></div>
-    <div class="field" style="font-size:12px;font-weight:600">优化方式 <span style="font-weight:400;color:var(--muted)">（都不选即为未优化版本）</span></div>
+    <div class="field" id="optsLabel" style="font-size:12px;font-weight:600">优化方式 <span style="font-weight:400;color:var(--muted)">（都不选即为未优化版本）</span></div>
     <div class="opts" id="opts"></div>
     <div class="row">
       <label class="field">本批视频成功率（%）<input type="number" id="rate" min="0" max="100" step="any" placeholder="可选"></label>
@@ -158,8 +160,8 @@
       <label class="field">Code Policy 成功率（%）<input type="number" name="codePolicySuccessPct" min="0" max="100" step="any"></label>
     </div>
     <div class="row">
+      <label class="field">Code Skill 成功率（%）<input type="number" name="codeSkillSuccessPct" min="0" max="100" step="any"></label>
       <label class="field">平均完成时间（秒）<input type="number" name="completionSeconds" min="0" step="any"></label>
-      <div></div>
     </div>
     <div class="row3">
       <label class="field">Jerk RMS（%）<input type="number" name="rms" min="0" step="any"></label>
@@ -224,6 +226,7 @@ for (const [i, c] of CATEGORIES.entries()) {
 function kind() { return document.querySelector("input[name=kind]:checked").value; }
 function renderOpts() {
   const cat = CATEGORIES.find((c) => c.key === kind());
+  $("optsLabel").hidden = $("opts").hidden = !cat.opts.length;
   $("opts").replaceChildren(...cat.opts.map((o) => {
     const c = el("input"); c.type = "checkbox"; c.value = o;
     return el("label", "opt", c, OPT_LABELS[o]);
@@ -312,6 +315,20 @@ $("create").onsubmit = async (event) => {
   } catch (error) { toast(error.message, true); } finally { button.disabled = false; }
 };
 
+// manage.html#create (sidebar「发布任务」) opens the new-task form directly.
+function syncHash() {
+  const creating = location.hash === "#create";
+  for (const [id, on] of [["navCreate", creating], ["navUpload", !creating]]) {
+    if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+  }
+  if (creating) {
+    $("createBox").open = true;
+    $("createBox").scrollIntoView?.({ block: "center" });
+    $("create").elements.name.focus();
+  }
+}
+window.addEventListener("hashchange", syncHash);
+syncHash();
 load().catch((e) => toast(e.message, true));
 </script>
 </body>
