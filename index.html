@@ -34,6 +34,10 @@
   .none { color: var(--muted); font-weight: 400; }
   details summary { cursor: pointer; color: var(--accent); }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 13px; }
+  #sop-library { background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: 8px; }
+  .method { border-top: 1px solid var(--line); padding: 8px 0; }
+  .method p, .method ol { margin: 6px 0; }
+  .method:target { background: #f4f8ff; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; overflow-wrap: anywhere; }
   .kv ul { margin: 0; padding-left: 18px; }
@@ -61,6 +65,94 @@
   <p><a href="manage.html">上传视频与录入指标</a></p>
 </header>
 <main>
+  <details id="sop-library"><summary><strong>优化方法 SOP</strong> · 训练、推理与控制</summary>
+    <p>卡片按飞书已勾选的方法关联 SOP。以下步骤用于设计与复核实验，各次运行采用的配置以原记录为准。</p>
+    <p>每次对照只改变一个因素。固定机型、场景、起始位姿、负载、基线版本及评测回合。记录尝试数、成功数和计时起止事件，完成时间按成功回合统计，同时报告超时数。</p>
+    <p>计算下发 jerk 时固定关节、采样频率、差分及滤波方式。RMS、P95（绝对值）和绝对峰值分别除以示教中对应指标的中位数，再乘以 100%。基准为零或缺失时保留原始值和单位。跟随性用时间对齐的 control 与实机反馈 state 单独衡量。</p>
+    <h3>Demo List 优化方法</h3>
+<details id="sop-finetune" class="method"><summary>监督微调（SFT / Finetune）</summary>
+    <p>从预训练 VLA 得到专项任务策略。</p>
+    <ol>
+      <li>按完整 episode 划分训练、验证和独立测试集。记录轨迹清单、相机映射、动作单位、归一化参数及预训练权重版本。</li>
+      <li>在训练集上用图像、state 和任务指令预测示范 action；用验证集选 checkpoint，冻结后再评测测试集。</li>
+      <li>在同一测试集比较动作 MAE、RMSE 及输出 jerk；按相同初始条件比较微调前后的实机成功率和完成时间。</li>
+    </ol>
+  </details>
+<details id="sop-rtc" class="method"><summary>改良 RTC（动作块实时衔接）</summary>
+    <p>异步推理时，动作块切换出现停顿或跳变。</p>
+    <ol>
+      <li>预热部署机，记录从观测时间轴起点到新动作块可用的耗时。用耗时高分位加调度余量，乘以模型动作频率并向上取整，得到前缀步数 d。</li>
+      <li>核对 checkpoint 支持的前缀长度和训练分布；对齐新旧块时间轴，保留已承诺的前缀。记录版本、动作频率、每块执行步数及超时处理。</li>
+      <li>在相同测试条件下比较原版和改良版的切换迟到率、边界跳变、下发 jerk、任务成功率和完成时间。另测 control 到 state 的跟随延迟。</li>
+    </ol>
+  </details>
+<details id="sop-rl" class="method"><summary>RL 后训练（以 RECAP 为例）</summary>
+    <p>SFT 策略已可运行，已有成功、失败和人工接管轨迹。</p>
+    <ol>
+      <li>用固定 SFT checkpoint 采集真机回合，记录观测、实际下发动作、反馈、时间戳、成败、结束时刻和接管区间。</li>
+      <li>按回合结果与执行步数构造回报，训练价值模型，估计分段优势并标为 positive 或 negative；将人工纠正动作标为 positive，用两类样本更新条件策略。</li>
+      <li>部署时指定 positive，在独立场景对照原 SFT 策略。分别记录自主成功率、接管率、完成时间及下发 jerk。</li>
+    </ol>
+  </details>
+<details id="sop-harness" class="method"><summary>Harness（CaP / RUA）</summary>
+    <p>将感知与动作技能组织为可重复执行的代码策略。</p>
+    <ol>
+      <li>固定任务、输入输出、可调用的技能和成功条件。保存一组正常、遮挡或抓取失败等场景作为回归用例。</li>
+      <li>以代码策略为例，对照示教划分观察、定位、抓取、放置及结束条件；逐段回放检查状态切换与恢复分支，记录策略版本。采用 RUA 时补录对应实现的入口和配置。</li>
+      <li>在同一批场景比较原策略与新版的自主成功率、完成时间、各阶段失败次数和人工接管次数，关联运行视频。</li>
+    </ol>
+  </details>
+<details id="sop-bspline" class="method"><summary>B-Spline Policy</summary>
+    <p>用样条控制点表示策略输出的未来轨迹。</p>
+    <ol>
+      <li>固定训练集、预测时域和动作频率；确认实现所需的样条次数、节点、控制点数及端点约束。</li>
+      <li>用示范动作拟合控制点，先测重建误差，再训练或加载输出对应参数的策略。按原动作时间轴采样，检查块间衔接和关键接触点。</li>
+      <li>与逐步输出 action 的基线比较末端位置误差、边界跳变、下发 jerk 和实机成功率；单列夹爪开合时刻。</li>
+    </ol>
+  </details>
+<details id="sop-smooth" class="method"><summary>RL 控制丝滑提速</summary>
+    <p>用控制策略同时优化平滑性和任务耗时。</p>
+    <ol>
+      <li>保留原控制器和上游策略作为基线，确定可调动作、任务成功条件及关节速度和加速度限制。</li>
+      <li>在回放或仿真中检查奖励项及动作范围；记录任务进度、耗时、跟随误差和平滑性各项权重。冻结控制策略后做独立实机对照。</li>
+      <li>同时比较成功率、成功回合耗时、下发 jerk、反馈跟随误差及关节报警次数。若 jerk 降低但耗时上升，分别报告两项变化。</li>
+    </ol>
+  </details>
+<h3>控制层单项对照</h3>
+<details id="sop-lowpass" class="method"><summary>连续低通滤波</summary>
+    <p>动作块内部有高频小幅波动。</p>
+    <ol>
+      <li>保留未处理的动作序列，固定采样周期，选择在线可用的因果滤波器。</li>
+      <li>记录阶数和截止频率；跨动作块保留滤波器状态，使同一关节的输出连续衔接。</li>
+      <li>对比下发 jerk RMS、P95、峰值，以及响应延迟和接触时刻偏差。</li>
+    </ol>
+  </details>
+<details id="sop-limits" class="method"><summary>速度、加速度与 jerk 约束规划</summary>
+    <p>启停、急转或相邻目标变化超过关节运动能力。</p>
+    <ol>
+      <li>记录逐关节速度、加速度、jerk 上限和起终点运动状态。</li>
+      <li>按限值重新规划时间轨迹，衔接相邻段的运动状态；保留抓取、插入等关键事件的先后顺序。</li>
+      <li>核对目标导数是否越限，并记录实机跟随误差、完成时间和报警次数。</li>
+    </ol>
+  </details>
+<details id="sop-blend" class="method"><summary>动作块重叠融合</summary>
+    <p>相邻动作块对同一执行时刻给出不同目标。</p>
+    <ol>
+      <li>保存带时间戳的原始动作块，找出重叠且尚未执行的预测。</li>
+      <li>仅融合指向同一时刻的动作，记录窗口长度和权重；沿用 RTC 已承诺前缀。</li>
+      <li>比较切换边界处的位置差、速度差及 jerk 峰值，再检查对新观测的响应延迟。</li>
+    </ol>
+  </details>
+<details id="sop-interp" class="method"><summary>插值与平滑拟合</summary>
+    <p>目标点稀疏，或模型动作频率低于控制频率。</p>
+    <ol>
+      <li>保留原始时间戳、接触关键点和夹爪事件，记录输入、输出频率。</li>
+      <li>对连续关节量补点或拟合，设置端点条件；按事件时刻处理夹爪开关。保存原始与处理后的指令。</li>
+      <li>在同一采样频率下比较 jerk、端点误差和过冲，检查接触与释放时刻是否偏移。</li>
+    </ol>
+  </details>
+<p>操作参考 · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg">Demo SOP</a> · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg">Demo 流程化训练及推理</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">RTC jerk 指标对比</a></p>
+  </details>
   <p id="status" role="status" aria-live="polite">加载中…</p>
   <ul id="list"></ul>
 </main>
@@ -110,6 +202,14 @@ function card(d) {
   const link = url ? el("a", "", "在飞书中打开原记录") : el("span", "none", NONE);
   if (url) { link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
 
+  const methods = el("div", "tags");
+  for (const [key, label] of FLAGS) {
+    if (f[key] !== true) continue;
+    const link = el("a", "tag", label + " SOP");
+    link.href = "#sop-" + key;
+    methods.append(link);
+  }
+
   const details = el("details", "",
     el("summary", "", "查看全部指标与原记录"),
     kv([
@@ -142,7 +242,7 @@ function card(d) {
       ["完成时间", metric(m.completionSeconds, " 秒")],
       ["Jerk RMS", metric(j.rms, "%")],
     ], "kpis"),
-    details, uploadedVideos(d));
+    methods, details, uploadedVideos(d));
 }
 
 function render() {
@@ -192,6 +292,24 @@ async function load() {
     $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 server.py 后访问。 `, retry);
   }
 }
+function openMethod(hash) {
+  if (!hash.startsWith("#sop-")) return;
+  const target = document.getElementById(hash.slice(1));
+  if (target === $("sop-library")) {
+    target.open = true;
+    return;
+  }
+  if (!target || !target.classList.contains("method")) return;
+  $("sop-library").open = true;
+  target.open = true;
+  target.scrollIntoView();
+}
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href^='#sop-']");
+  if (link) openMethod(link.hash);
+});
+window.addEventListener("hashchange", () => openMethod(location.hash));
+openMethod(location.hash);
 load();
 </script>
 </body>
