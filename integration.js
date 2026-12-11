@@ -1,27 +1,26 @@
+// Overlay locally saved metrics and videos (data/updates.json, written by server.py
+// and scripts/sync_videos.py) onto the Feishu export, keyed by record ID.
+async function appendCustomDemos(demos) {
+  const response = await fetch("data/custom-demos.json", {cache: "no-store"});
+  if (!response.ok) throw Error("读取新增 Demo 失败");
+  for (const record of await response.json()) {
+    demos.push({...record, metrics: {jerkPct: {}, raw: {}}, flags: {}, videos: {}});
+  }
+}
 async function applyUpdates(demos) {
+  await appendCustomDemos(demos);
   const res = await fetch("data/updates.json", {cache: "no-store"});
   if (!res.ok) throw Error("读取平台录入数据失败");
   const updates = await res.json();
   for (const demo of demos) {
     const entry = updates[demo.id];
     if (!entry) continue;
-    const m = entry.metrics || {};
-    for (const k of ["successPct", "completionSeconds"]) if (k in m) demo.metrics[k] = m[k];
-    for (const k of ["rms", "p95", "peak"]) if (k in m) demo.metrics.jerkPct[k] = m[k];
+    demo.metrics = demo.metrics || {};
+    demo.metrics.jerkPct = demo.metrics.jerkPct || {};
+    for (const [k, v] of Object.entries(entry.metrics || {})) {
+      if (["rms", "p95", "peak"].includes(k)) demo.metrics.jerkPct[k] = v;
+      else demo.metrics[k] = v;
+    }
     demo.uploads = entry.videos || {};
   }
-}
-function uploadedVideos(demo) {
-  const group = document.createElement("div");
-  for (const [key,label] of [["demo","Demo"],["codePolicy","Code Policy"]]) {
-    for (const item of demo.uploads?.[key] || []) {
-      if (!/^media\/[0-9a-f]{64}\.(mp4|webm)$/.test(item.path)) continue;
-      const title = document.createElement("p");
-      title.textContent = label + " · " + item.name;
-      const video = document.createElement("video");
-      video.controls = true; video.preload = "none"; video.src = item.path; video.style.width = "100%";
-      group.append(title,video);
-    }
-  }
-  return group;
 }

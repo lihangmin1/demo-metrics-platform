@@ -6,6 +6,7 @@ import math
 import os
 import re
 import tempfile
+from uuid import UUID, uuid4
 from threading import Lock
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -14,7 +15,9 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parent
 LIMIT = 50 * 1024 * 1024
 UPDATE_LOCK = Lock()
-METRICS = {"successPct", "completionSeconds", "rms", "p95", "peak"}
+METRICS = {"successPct", "codePolicySuccessPct", "vlaOptSuccessPct", "codePolicyOptSuccessPct",
+           "completionSeconds", "rms", "p95", "peak"}
+KINDS = ("demo", "codePolicy", "vlaOpt", "codePolicyOpt")
 
 
 class Editor(SimpleHTTPRequestHandler):
@@ -28,7 +31,7 @@ class Editor(SimpleHTTPRequestHandler):
     def allowed_read(self):
         path = urlsplit(self.path).path
         return path in {"/", "/index.html", "/manage.html", "/integration.js",
-                        "/data/demos.json", "/data/updates.json"} or re.fullmatch(
+                        "/data/demos.json", "/data/custom-demos.json", "/data/updates.json"} or re.fullmatch(
             r"/media/[a-f0-9]{64}\.(mp4|webm)", path)
 
     def send_head(self):
@@ -37,14 +40,49 @@ class Editor(SimpleHTTPRequestHandler):
             return None
         return super().send_head()
 
+    def create_demo(self):
+        try:
+            size = int(self.headers.get("Content-Length", "-1"))
+            if not 0 < size <= 8192:
+                return self.send_error(413)
+            values = json.loads(self.rfile.read(size))
+            if not isinstance(values, dict) or values.keys() - {"name", "descriptionZh", "requestId"}:
+                raise ValueError
+            name = values["name"].strip()
+            description = values.get("descriptionZh", "").strip()
+            if not name or len(name) > 160 or len(description) > 1000:
+                raise ValueError
+            uid = UUID(values["requestId"]) if "requestId" in values else uuid4()
+        except (ValueError, AttributeError, TypeError, KeyError, UnicodeError):
+            return self.send_error(400, "Invalid demo input")
+        record = {"id": "local-" + str(uid), "name": name, "descriptionZh": description}
+        path = ROOT / "data/custom-demos.json"
+        with UPDATE_LOCK:
+            records = json.loads(path.read_text())
+            existing = next((r for r in records if r["id"] == record["id"]), None)
+            if existing and existing != record:
+                return self.send_error(409, "Request ID already used")
+            if not existing:
+                records.append(record)
+                atomic_write(path, (json.dumps(records, ensure_ascii=False, indent=2) + "\n").encode())
+        data = json.dumps(record, ensure_ascii=False).encode()
+        self.send_response(200 if existing else 201)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_POST(self):
         host = self.headers.get("Host", "")
         if host not in {f"{h}:{self.server.server_port}" for h in ("localhost", "127.0.0.1")} or self.headers.get("Origin") != "http://" + host:
             return self.send_error(403)
         route = urlsplit(self.path)
+        if route.path == "/api/demos":
+            return self.create_demo()
         query = parse_qs(route.query)
         demo = query.get("id", [""])[0]
         records = json.loads((ROOT / "data/demos.json").read_text())["demos"]
+        records += json.loads((ROOT / "data/custom-demos.json").read_text())
         if demo not in {r["id"] for r in records}:
             return self.send_error(404, "Unknown demo ID")
         if route.path not in {"/api/video", "/api/metrics"}:
@@ -65,14 +103,14 @@ class Editor(SimpleHTTPRequestHandler):
                     if not isinstance(values, dict) or not values or values.keys() - METRICS:
                         raise ValueError("Unknown or empty metrics")
                     for key, val in values.items():
-                        if type(val) not in (float, int) or not 0 <= val < math.inf or (key == "successPct" and val > 100):
+                        if type(val) not in (float, int) or not 0 <= val < math.inf or (key.lower().endswith("successpct") and val > 100):
                             raise ValueError("Metric is outside its range")
                     entry.setdefault("metrics", {}).update(values)
                 else:
                     kind = query.get("kind", [""])[0]
                     name = query.get("name", [""])[0]
                     ext = Path(name).suffix.lower()
-                    if kind not in ("demo", "codePolicy") or len(name) > 255 or not (
+                    if kind not in KINDS or len(name) > 255 or not (
                         (ext == ".mp4" and body[4:8] == b"ftyp") or
                         (ext == ".webm" and body.startswith(bytes.fromhex("1a45dfa3")))
                     ):
