@@ -1,0 +1,109 @@
+"""Local Demo editor. Run from any directory with python3 server.py."""
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import tempfile
+from threading import Lock
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+ROOT = Path(__file__).resolve().parent
+LIMIT = 50 * 1024 * 1024
+UPDATE_LOCK = Lock()
+METRICS = {"successPct", "completionSeconds", "rms", "p95", "peak"}
+
+
+class Editor(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(30)
+
+    def allowed_read(self):
+        path = urlsplit(self.path).path
+        return path in {"/", "/index.html", "/manage.html", "/integration.js",
+                        "/data/demos.json", "/data/updates.json"} or re.fullmatch(
+            r"/media/[a-f0-9]{64}\.(mp4|webm)", path)
+
+    def send_head(self):
+        if not self.allowed_read():
+            self.send_error(404)
+            return None
+        return super().send_head()
+
+    def do_POST(self):
+        host = self.headers.get("Host", "")
+        if host not in {f"{h}:{self.server.server_port}" for h in ("localhost", "127.0.0.1")} or self.headers.get("Origin") != "http://" + host:
+            return self.send_error(403)
+        route = urlsplit(self.path)
+        query = parse_qs(route.query)
+        demo = query.get("id", [""])[0]
+        records = json.loads((ROOT / "data/demos.json").read_text())["demos"]
+        if demo not in {r["id"] for r in records}:
+            return self.send_error(404, "Unknown demo ID")
+        if route.path not in {"/api/video", "/api/metrics"}:
+            return self.send_error(404)
+        try:
+            size = int(self.headers.get("Content-Length", "-1"))
+            if not 0 < size <= (4096 if route.path == "/api/metrics" else LIMIT):
+                return self.send_error(413)
+            body = self.rfile.read(size)
+            if len(body) != size:
+                raise ValueError("Incomplete request")
+            with UPDATE_LOCK:
+                dest = ROOT / "data/updates.json"
+                updates = json.loads(dest.read_text())
+                entry = updates.setdefault(demo, {})
+                if route.path == "/api/metrics":
+                    values = json.loads(body)
+                    if not isinstance(values, dict) or not values or values.keys() - METRICS:
+                        raise ValueError("Unknown or empty metrics")
+                    for key, val in values.items():
+                        if type(val) not in (float, int) or not 0 <= val < math.inf or (key == "successPct" and val > 100):
+                            raise ValueError("Metric is outside its range")
+                    entry.setdefault("metrics", {}).update(values)
+                else:
+                    kind = query.get("kind", [""])[0]
+                    name = query.get("name", [""])[0]
+                    ext = Path(name).suffix.lower()
+                    if kind not in ("demo", "codePolicy") or len(name) > 255 or not (
+                        (ext == ".mp4" and body[4:8] == b"ftyp") or
+                        (ext == ".webm" and body.startswith(bytes.fromhex("1a45dfa3")))
+                    ):
+                        raise ValueError("Expected MP4 or WebM and a valid video type")
+                    rel = "media/" + hashlib.sha256(body).hexdigest() + ext
+                    (ROOT / "media").mkdir(exist_ok=True)
+                    if not (ROOT / rel).exists():
+                        atomic_write(ROOT / rel, body)
+                    videos = entry.setdefault("videos", {}).setdefault(kind, [])
+                    if not any(v["path"] == rel for v in videos):
+                        videos.append({"name": Path(name).name, "path": rel})
+                atomic_write(dest, (json.dumps(updates, ensure_ascii=False, indent=2) + "\n").encode())
+        except (ValueError, UnicodeError):
+            return self.send_error(400, "Invalid metric or video input")
+        self.send_response(204)
+        self.end_headers()
+
+
+def atomic_write(path, data):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser()
+    args.add_argument("--port", default=8765, type=int)
+    port = args.parse_args().port
+    print(f"Demo 平台 http://127.0.0.1:{port}/", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), Editor).serve_forever()

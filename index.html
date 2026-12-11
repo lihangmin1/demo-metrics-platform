@@ -58,11 +58,13 @@
       <option value="asc">成功率 低 → 高</option>
     </select></label>
   </div>
+  <p><a href="manage.html">上传视频与录入指标</a></p>
 </header>
 <main>
   <p id="status" role="status" aria-live="polite">加载中…</p>
   <ul id="list"></ul>
 </main>
+<script src="integration.js"></script>
 <script>
 "use strict";
 const FLAGS = [["rtc", "加入 RTC（改良训练版本）"], ["finetune", "Finetune"], ["rl", "RL 后训练"],
@@ -140,7 +142,7 @@ function card(d) {
       ["完成时间", metric(m.completionSeconds, " 秒")],
       ["Jerk RMS", metric(j.rms, "%")],
     ], "kpis"),
-    details);
+    details, uploadedVideos(d));
 }
 
 function render() {
@@ -177,6 +179,7 @@ async function load() {
     const data = await res.json();
     if (!data || !Array.isArray(data.demos)) throw new Error("数据格式不正确：缺少 demos 数组");
     demos = data.demos.filter((d) => d && typeof d.id === "string");
+    await applyUpdates(demos);
     fillOptions("machine", "machines");
     fillOptions("stage", "stage");
     for (const id of ["q", "machine", "stage", "sort"]) $(id).addEventListener("input", render);
@@ -186,7 +189,7 @@ async function load() {
     retry.type = "button";
     retry.onclick = load;
     $("status").className = "error";
-    $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 -m http.server 8000 后访问。 `, retry);
+    $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 server.py 后访问。 `, retry);
   }
 }
 load();

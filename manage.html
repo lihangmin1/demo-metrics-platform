@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo 数据录入</title><style>body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#17283c}label{display:block;margin:.75rem 0}input,select,button{font:inherit;padding:.35rem;max-width:100%}button{cursor:pointer}fieldset{margin:1rem 0}output{display:block;color:#124d73}</style>
+<a href="./">返回 Demo 目录</a><h1>上传视频与录入指标</h1>
+<p>在仓库中启动 <code>python3 server.py</code> 后从本机访问此页。保存后返回目录可查看结果。</p>
+<label>选择 Demo <select id="demo"></select></label>
+<form id="metric"><fieldset><legend>实测指标</legend><p>只填写本次更新的指标。jerk 三项分别以对应示教中位数为 100%。</p>
+<label>成功率（%） <input name="successPct" type="number" min="0" max="100" step="any"></label>
+<label>平均完成时间（秒） <input name="completionSeconds" type="number" min="0" step="any"></label>
+<label>Jerk RMS（%） <input name="rms" type="number" min="0" step="any"></label>
+<label>Jerk P95（%） <input name="p95" type="number" min="0" step="any"></label>
+<label>Jerk 绝对峰值（%） <input name="peak" type="number" min="0" step="any"></label>
+<button>保存指标</button></fieldset></form>
+<form id="upload"><fieldset><legend>上传视频</legend><label>类别 <select id="kind"><option value="demo">Demo</option><option value="codePolicy">Code Policy</option></select></label>
+<label>选择 MP4 或 WebM（最大 50 MiB） <input type="file" accept=".mp4,.webm" id="file" required></label><button>上传视频</button></fieldset></form>
+<output id="msg" role="status"></output>
+<script>
+const $=s=>document.getElementById(s);
+async function load(){
+ const r=await fetch("data/demos.json");if(!r.ok)throw Error("读取目录失败");
+ for(const d of (await r.json()).demos)$("demo").add(new Option(d.name+" · "+d.id,d.id));
+}
+load().catch(e=>$("msg").textContent=e.message);
+$("demo").onchange=()=>{ $("metric").reset();$("upload").reset();$("msg").textContent="" };
+async function save(form,path,q,body){
+ const button=form.querySelector("button");button.disabled=true;
+ try{
+ q.set("id",$("demo").value);$("msg").textContent="正在保存…";
+ const r=await fetch("api/"+path+"?"+q,{method:"POST",body});
+ if(r.status!==204)throw Error("保存失败（HTTP "+r.status+"）。请确认已用 server.py 启动，并核对输入。");
+ form.reset();$("msg").textContent="已保存。返回目录查看。";
+ }catch(e){$("msg").textContent=e.message}finally{button.disabled=false}
+}
+$("metric").onsubmit=e=>{e.preventDefault();const vals=Object.fromEntries([...new FormData(e.target)].filter(([,v])=>v!=="").map(([k,v])=>[k,Number(v)]));if(!Object.keys(vals).length){$("msg").textContent="请至少填写一个指标";return}save(e.target,"metrics",new URLSearchParams(),JSON.stringify(vals))};
+$("upload").onsubmit=e=>{e.preventDefault();const f=$("file").files[0];if(f.size>50*1024*1024){$("msg").textContent="视频超过 50 MiB";return}save(e.target,"video",new URLSearchParams({name:f.name,kind:$("kind").value}),f)};
+</script></html>
