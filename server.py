@@ -156,6 +156,7 @@ def atomic_write(path, data):
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--port", default=8765, type=int)
-    port = args.parse_args().port
-    print(f"Demo 平台 http://127.0.0.1:{port}/", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Editor).serve_forever()
+    args.add_argument("--host", default="127.0.0.1", help="0.0.0.0 lets the LAN browse; uploads stay local-only")
+    opts = args.parse_args()
+    print(f"Demo 平台 http://{'127.0.0.1' if opts.host == '0.0.0.0' else opts.host}:{opts.port}/", flush=True)
+    ThreadingHTTPServer((opts.host, opts.port), Editor).serve_forever()

@@ -4,6 +4,24 @@
 
 当前数据层涵盖中英文描述、机型、负责人、阶段、模型、策略开关、成功率、平均完成时间、jerk 相对指标及视频索引。原表未填写的数值以 null 表示。视频保留文件名与飞书记录链接，播放沿用飞书原权限。
 
+## 别人怎么使用
+
+需要 Python 3（macOS、Linux 自带；Windows 从 python.org 安装），不需要其他依赖。
+
+```sh
+git clone https://github.com/lihangmin1/demo-metrics-platform.git
+cd demo-metrics-platform
+git checkout feature/demo-metrics
+python3 server.py
+```
+
+浏览器打开 <http://127.0.0.1:8765/>。视频和数据都在仓库里，克隆下来即可浏览、播放、上传。
+
+- 仓库是私有的，先让仓库管理员把你加为协作者。
+- 上传视频或新建任务后，数据只在自己电脑上。要让大家看到，运行 `git add -A && git commit -m "新增 Demo" && git push`；别人 `git pull` 后就能看到。
+- 同一时间多人上传再推送可能冲突，`data/updates.json` 和 `data/custom-demos.json` 是 JSON，冲突时手动合并。
+- 想让局域网同事直接访问你的电脑：`python3 server.py --host 0.0.0.0`，对方打开 `http://你的IP:8765/`（只能浏览，上传仍需在运行服务的电脑上操作）。
+
 ## 更新数据
 
 在已登录飞书 CLI 的环境，从仓库根目录运行：
