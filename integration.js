@@ -2,6 +2,7 @@
 // and scripts/sync_videos.py) onto the Feishu export, keyed by record ID.
 async function appendCustomDemos(demos) {
   const response = await fetch("data/custom-demos.json", {cache: "no-store"});
+  if (response.status === 404) return; // Older local servers serve only the Feishu catalog.
   if (!response.ok) throw Error("读取新增 Demo 失败");
   for (const record of await response.json()) {
     demos.push({...record, metrics: {jerkPct: {}, raw: {}}, flags: {}, videos: {}});
