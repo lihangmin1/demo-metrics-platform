@@ -17,7 +17,7 @@ LIMIT = 50 * 1024 * 1024
 UPDATE_LOCK = Lock()
 METRICS = {"successPct", "codePolicySuccessPct", "codeSkillSuccessPct", "completionSeconds", "rms", "p95", "peak"}
 # Video category -> optimization methods it may be tagged with. Mirrors CATEGORIES in integration.js.
-OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness", "rl", "smooth"},
+OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness"},
         "codeSkill": set()}
 
 

@@ -1,7 +1,7 @@
 // Shared by index.html and manage.html. Keep CATEGORIES in sync with OPTS in server.py.
 const CATEGORIES = [
   { key: "demo", label: "VLA", metric: "successPct", opts: ["finetune", "rtc", "rl", "bspline", "smooth"] },
-  { key: "codePolicy", label: "Code Policy", metric: "codePolicySuccessPct", opts: ["harness", "rl", "smooth"] },
+  { key: "codePolicy", label: "Code Policy", metric: "codePolicySuccessPct", opts: ["harness"] },
   { key: "codeSkill", label: "Code Skill", metric: "codeSkillSuccessPct", opts: [] },
 ];
 const OPT_LABELS = { finetune: "Finetune", rtc: "改良 RTC", rl: "RL 后训练", bspline: "B-Spline Policy",
