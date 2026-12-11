@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人 Demo 指标目录</title>
+<style>
+  :root { --fg: #1f2329; --muted: #646a73; --line: #dee0e3; --bg: #f5f6f7; --card: #fff; --accent: #3370ff; --bad: #d83931; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--fg); background: var(--bg); }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .sub { color: var(--muted); margin: 0; }
+  .controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
+  input, select { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--fg); width: 100%; }
+  input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #status { margin: 8px 0; color: var(--muted); }
+  #status.error { color: var(--bad); }
+  button { font: inherit; padding: 6px 14px; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 6px; cursor: pointer; }
+  #list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card h2 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+  .id { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .desc { margin: 0; overflow-wrap: anywhere; }
+  .desc.en { color: var(--muted); font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #e1eaff; color: #245bdb; }
+  .tag.stage { background: #d9f5d6; color: #237b19; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+  .kpis div { background: var(--bg); border-radius: 6px; padding: 6px 8px; }
+  .kpis dt { font-size: 12px; color: var(--muted); }
+  .kpis dd { margin: 0; font-weight: 600; }
+  .none { color: var(--muted); font-weight: 400; }
+  details summary { cursor: pointer; color: var(--accent); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .kv ul { margin: 0; padding-left: 18px; }
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: 1fr 1fr; }
+    .controls label:first-child { grid-column: 1 / -1; }
+    #list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>机器人 Demo 指标目录</h1>
+  <p class="sub">数据来自飞书 Demo List，原视频需在飞书中用有权限的账号查看。</p>
+  <div class="controls">
+    <label>搜索任务名称或描述<input id="q" type="search" placeholder="如：三明治、insert"></label>
+    <label>机器<select id="machine"><option value="">全部机器</option></select></label>
+    <label>阶段<select id="stage"><option value="">全部阶段</option></select></label>
+    <label>排序<select id="sort">
+      <option value="">默认顺序</option>
+      <option value="desc">成功率 高 → 低</option>
+      <option value="asc">成功率 低 → 高</option>
+    </select></label>
+  </div>
+</header>
+<main>
+  <p id="status" role="status" aria-live="polite">加载中…</p>
+  <ul id="list"></ul>
+</main>
+<script>
+"use strict";
+const FLAGS = [["rtc", "加入 RTC（改良训练版本）"], ["finetune", "Finetune"], ["rl", "RL 后训练"],
+  ["harness", "Harness（CaP/RUA）"], ["bspline", "B-Spline Policy"], ["smooth", "RL 控制丝滑提速"]];
+const NONE = "未记录";
+const $ = (id) => document.getElementById(id);
+let demos = [];
+
+// Builds DOM with textContent only, so data is never parsed as HTML.
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  for (const k of kids) n.append(k instanceof Node ? k : String(k));
+  return n;
+}
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+// Missing -> 未记录; a real 0 stays 0.
+function metric(v, unit) {
+  return isNum(v) ? el("span", "", v + unit) : el("span", "none", NONE);
+}
+function text(v) {
+  return v === null || v === undefined || v === "" ? el("span", "none", NONE) : el("span", "", v);
+}
+function list(arr, empty) {
+  if (!Array.isArray(arr) || !arr.length) return el("span", "none", empty);
+  return el("ul", "", ...arr.map((x) => el("li", "", x)));
+}
+function kv(pairs, cls) {
+  const dl = el("dl", cls);
+  for (const [k, v] of pairs) dl.append(el("dt", "", k), el("dd", "", v));
+  return dl;
+}
+function safeUrl(u) {
+  try { const p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch { return null; }
+}
+
+function card(d) {
+  const m = d.metrics || {}, j = m.jerkPct || {}, raw = m.raw || {}, f = d.flags || {}, v = d.videos || {};
+  const tags = el("div", "tags",
+    ...(d.machines || []).map((x) => el("span", "tag", x)),
+    ...(d.stage || []).map((x) => el("span", "tag stage", x)));
+  const url = safeUrl(d.sourceUrl);
+  const link = url ? el("a", "", "在飞书中打开原记录") : el("span", "none", NONE);
+  if (url) { link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+
+  const details = el("details", "",
+    el("summary", "", "查看全部指标与原记录"),
+    kv([
+      ["模型", text(d.model)],
+      ["负责人", text((d.owners || []).join("、"))],
+      ["成功率", metric(m.successPct, "%")],
+      ["平均完成时间", metric(m.completionSeconds, " 秒")],
+      ["Jerk RMS", metric(j.rms, "%")],
+      ["Jerk P95", metric(j.p95, "%")],
+      ["Jerk Peak", metric(j.peak, "%")],
+      ...FLAGS.map(([k, label]) => [label, f[k] === true ? "是" : f[k] === false ? "否" : el("span", "none", NONE)]),
+      ["原文·成功率", text(raw.success)],
+      ["原文·完成时间", text(raw.time)],
+      ["原文·平滑性", text(raw.jerk)],
+      ["Demo 视频", list(v.demo, "无")],
+      ["代码策略视频", list(v.codePolicy, "无")],
+      ["记录 ID", d.id],
+      ["飞书原记录", link],
+    ], "kv"),
+    el("p", "id", "Jerk 为相对示教对应中位数的百分比，100% 表示与示教相同。"));
+
+  return el("li", "card",
+    el("h2", "", d.name || NONE),
+    el("span", "id", d.id),
+    tags,
+    el("p", "desc", d.descriptionZh || "暂无中文描述"),
+    d.descriptionEn ? el("p", "desc en", d.descriptionEn) : "",
+    kv([
+      ["成功率", metric(m.successPct, "%")],
+      ["完成时间", metric(m.completionSeconds, " 秒")],
+      ["Jerk RMS", metric(j.rms, "%")],
+    ], "kpis"),
+    details);
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase(), mc = $("machine").value, st = $("stage").value, sort = $("sort").value;
+  let rows = demos.filter((d) =>
+    (!q || [d.name, d.descriptionZh, d.descriptionEn].some((s) => typeof s === "string" && s.toLowerCase().includes(q))) &&
+    (!mc || (d.machines || []).includes(mc)) &&
+    (!st || (d.stage || []).includes(st)));
+  if (sort) {
+    const sign = sort === "asc" ? 1 : -1;
+    // Stable sort; records without a success rate always go last.
+    rows = rows.slice().sort((a, b) => {
+      const x = a.metrics && a.metrics.successPct, y = b.metrics && b.metrics.successPct;
+      if (!isNum(x) || !isNum(y)) return isNum(x) ? -1 : isNum(y) ? 1 : 0;
+      return sign * (x - y);
+    });
+  }
+  $("list").replaceChildren(...rows.map(card));
+  $("status").className = "";
+  $("status").textContent = rows.length ? `共 ${demos.length} 条，显示 ${rows.length} 条` : "没有符合条件的 Demo，请调整搜索或筛选条件。";
+}
+
+function fillOptions(id, field) {
+  const vals = [...new Set(demos.flatMap((d) => d[field] || []))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  for (const v of vals) { const o = el("option", "", v); o.value = v; $(id).append(o); }
+}
+
+async function load() {
+  $("status").className = "";
+  $("status").textContent = "加载中…";
+  try {
+    const res = await fetch("data/demos.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.demos)) throw new Error("数据格式不正确：缺少 demos 数组");
+    demos = data.demos.filter((d) => d && typeof d.id === "string");
+    fillOptions("machine", "machines");
+    fillOptions("stage", "stage");
+    for (const id of ["q", "machine", "stage", "sort"]) $(id).addEventListener("input", render);
+    render();
+  } catch (e) {
+    const retry = el("button", "", "重试");
+    retry.type = "button";
+    retry.onclick = load;
+    $("status").className = "error";
+    $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 -m http.server 8000 后访问。 `, retry);
+  }
+}
+load();
+</script>
+</body>
+</html>
