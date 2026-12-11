@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RhOS · Demo 指标平台</title>
+<style>
+  /* Palette follows the RhOSPolicy evaluation workstation. */
+  :root { color-scheme: light; --bg: #f4f6f3; --ink: #20392f; --muted: #74837a; --line: #dfe6df; --green: #276b4f; --mint: #e6efe8; --red: #af493f; --amber: #9a6a14; --sand: #f6efe0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  button, input, select { font: inherit; color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  a { color: var(--green); text-decoration: none; }
+  .topbar { height: 72px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4%; }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 750; color: var(--ink); }
+  .brand span { font-size: 17px; font-weight: 500; }
+  .brand b { font-size: 12px; margin-left: 12px; border-left: 1px solid var(--line); padding-left: 12px; font-weight: 400; color: var(--muted); }
+  .topbar .primary { background: var(--green); color: #fff; border-radius: 7px; padding: 9px 16px; font-weight: 600; }
+  .topbar .primary:hover { background: #1f5840; }
+  .page, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+  .page { padding-top: 32px; }
+  .eyebrow { margin: 0 0 6px; font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: 650; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; }
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding-top: 20px; padding-bottom: 28px; border-top: 1px solid var(--line); color: #96a299; font-size: 11px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .legend li { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+  .legend b { font-size: 18px; margin-right: 6px; }
+  .controls { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
+  .controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+  input, select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; width: 100%; }
+  #status { margin: 10px 0; color: var(--muted); }
+  #status.error { color: var(--red); }
+  button { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 8px 14px; font-weight: 600; }
+  button:hover { background: var(--mint); }
+  #sop-library { background: #fff; border: 1px solid var(--line); padding: 12px 16px; border-radius: 10px; margin: 12px 0; }
+  #sop-library a { color: var(--green); }
+  .method { border-top: 1px solid var(--line); padding: 8px 0; }
+  .method p, .method ol { margin: 6px 0; }
+  .method pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+  .method h4 { margin: 16px 0 4px; }
+  .method:target { background: var(--mint); }
+  #list { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; min-width: 0; }
+  .card > button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; min-width: 0; }
+  .card > button:hover { background: #fbfcfb; }
+  .card > button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+  .thumb { position: relative; margin: -16px -16px 4px; aspect-ratio: 16 / 9; background: #14232a; display: grid; place-items: center; color: #9fb1a7; font-size: 13px; }
+  .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .play { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: #ffffffd9; color: var(--green); display: grid; place-items: center; font-size: 20px; padding-left: 3px; }
+  .card h2 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+  .id { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .desc { margin: 0; overflow-wrap: anywhere; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--mint); color: var(--green); text-decoration: none; }
+  .tag.stage { background: var(--sand); color: var(--amber); }
+  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .mod { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+  .mod.empty { opacity: .5; }
+  .mod .k { font-size: 11px; color: var(--muted); display: block; }
+  .mod .v { font-weight: 700; font-size: 16px; }
+  .mod .n { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .none { color: var(--muted); font-weight: 400; font-size: 13px; }
+  dialog { width: min(980px, 96vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 14px; padding: 0; color: var(--ink); }
+  dialog::backdrop { background: #10271ecc; backdrop-filter: blur(3px); }
+  .dlg-head { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 20px 24px 12px; border-bottom: 1px solid var(--line); }
+  .dlg-head h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+  .dlg-body { padding: 16px 24px 24px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+  .tabs button { padding: 6px 12px; font-size: 13px; }
+  .tabs button[aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .tabs button .n { font-weight: 400; opacity: .8; margin-left: 4px; }
+  .panel-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .panel-head .big { font-size: 30px; font-weight: 800; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .videos figure { margin: 0; }
+  .videos video { width: 100%; max-height: 60vh; background: #14232a; border-radius: 8px; display: block; }
+  .videos figcaption { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; margin-top: 4px; }
+  .empty-panel { border: 1px dashed var(--line); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); }
+  .empty-panel a { color: var(--green); }
+  .dlg-body h3 { font-size: 14px; margin: 24px 0 6px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .kv ul { margin: 0; padding-left: 18px; }
+  .kv a { color: var(--green); }
+  @media (max-width: 720px) {
+    .page, main, footer { padding-left: 14px; padding-right: 14px; }
+    .page { padding-top: 20px; }
+    .topbar { height: 60px; padding: 0 14px; }
+    .brand { font-size: 20px; gap: 10px; }
+    .brand b { display: none; }
+    .topbar .primary { padding: 7px 12px; font-size: 13px; }
+    .controls { grid-template-columns: 1fr 1fr; }
+    .controls label:first-child { grid-column: 1 / -1; }
+    #list { grid-template-columns: 1fr; }
+    dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; border-radius: 0; margin: 0; }
+    .dlg-head, .dlg-body { padding-left: 14px; padding-right: 14px; }
+    .videos { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr; }
+    .kv dd { margin-bottom: 6px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">R / <span>RhOS <b>Demo 指标平台</b></span></a>
+  <a class="primary" href="manage.html">＋ 上传视频与指标</a>
+</header>
+<div class="page">
+  <p class="eyebrow">RHOS POLICY · DEMO CATALOG</p>
+  <h1>机器人 Demo 与实测指标</h1>
+  <p class="sub">点击任一 Demo，在页面内查看 VLA、Code Policy 及优化后的视频与成功率。</p>
+  <ul class="legend" id="legend"></ul>
+  <div class="controls">
+    <label>搜索任务名称或描述<input id="q" type="search" placeholder="如：三明治、insert"></label>
+    <label>机器<select id="machine"><option value="">全部机器</option></select></label>
+    <label>阶段<select id="stage"><option value="">全部阶段</option></select></label>
+    <label>排序<select id="sort">
+      <option value="">默认顺序</option>
+      <option value="video">有视频的优先</option>
+      <option value="desc">VLA 成功率 高 → 低</option>
+      <option value="asc">VLA 成功率 低 → 高</option>
+    </select></label>
+  </div>
+</div>
+<main>
+  <details id="sop-library"><summary><strong>优化方法 SOP</strong> · 训练、推理与控制</summary>
+    <p>卡片按飞书已勾选的方法关联 SOP。以下步骤用于设计与复核实验，各次运行采用的配置以原记录为准。</p>
+    <p>每次对照只改变一个因素。固定机型、场景、起始位姿、负载、基线版本及评测回合。记录尝试数、成功数和计时起止事件，完成时间按成功回合统计，同时报告超时数。</p>
+    <p>计算下发 jerk 时固定关节、采样频率、差分及滤波方式。RMS、P95（绝对值）和绝对峰值分别除以示教中对应指标的中位数，再乘以 100%。基准为零或缺失时保留原始值和单位。跟随性用时间对齐的 control 与实机反馈 state 单独衡量。</p>
+    <h3>Demo List 优化方法</h3>
+<details id="sop-finetune" class="method"><summary>监督微调（SFT / Finetune）</summary>
+    <p>从预训练 VLA 得到专项任务策略。</p>
+    <ol>
+      <li>按完整 episode 划分训练、验证和独立测试集。记录轨迹清单、相机映射、动作单位、归一化参数及预训练权重版本。</li>
+      <li>在训练集上用图像、state 和任务指令预测示范 action；用验证集选 checkpoint，冻结后再评测测试集。</li>
+      <li>在同一测试集比较动作 MAE、RMSE 及输出 jerk；按相同初始条件比较微调前后的实机成功率和完成时间。</li>
+    </ol>
+  </details>
+<details id="sop-rtc" class="method"><summary>改良 RTC · YAM 双臂 π0.5 训练、部署与复测</summary>
+    <h4>1. 准备训练数据</h4>
+    <p>在开发机挂载数据、π0.5 基础权重和可写的检查点目录。设置 TASK（任务目录名）、DATASET（输出名称）和 PROMPT（英文任务指令），将成功示教的 MCAP 转为 LeRobot v2.1。</p>
+<pre><code>cd /mnt/workspace/handzero-share/lihangmin/pi05-rtc-training
+
+# 输入：当前任务的成功 MCAP 采集数据。
+# 输出：datasets/lerobot/$DATASET。
+# workers：转换并行数；增大该值会增加 CPU 和内存占用。
+/opt/pi05-venv/bin/python datasets/convert_mcap_to_lerobot.py \
+  --input &quot;datasets/mcap/$TASK/success&quot; \
+  --repo-id &quot;$DATASET&quot; \
+  --task &quot;$PROMPT&quot; \
+  --workers 1</code></pre>
+<p>输出在 <code>datasets/lerobot/$DATASET</code>。按完整 episode 划分训练、验证和测试集，再让 train.yaml 的 dataset 指向训练集。核对 14 维 state/action 的顺序（左臂 6 关节、左夹爪、右臂 6 关节、右夹爪），以及主相机和可选腕相机的字段。</p>
+    <h4>2. 配置前缀并训练</h4>
+<pre><code>cd /mnt/workspace/handzero-share/lihangmin/pi05-rtc-yam-config
+vim train.yaml</code></pre>
+<p>每个新实验使用独立的 experiment 名称。核对 dataset、cameras、base_params 和 checkpoint_root；按实际挂载选择 bos 或 filesystem。原配置使用 4 张 GPU，全局 batch 为 256，训练 30,000 步，每 5,000 步保存一次。</p>
+    <pre><code>action_horizon: 50
+rtc_prefix_length: null
+rtc_prefix_probabilities: [0.025, 0.025, 0.10, 0.65, 0.20]</code></pre>
+    <p>列表下标是已知前缀长度 d。本例 65% 的样本给定前 3 个动作点，20% 给定前 4 个点，损失只计算前缀之后的动作。固定长度实验可指定 rtc_prefix_length；关闭前缀训练时两项都设为 null。训练分布应覆盖计划部署的 d。</p>
+<pre><code># 检查轨迹数、任务指令、动作块、RTC 配置与保存目录
+bash run.sh check
+
+# 检查通过后启动训练
+log=&quot;train-$(date +%Y%m%d-%H%M%S).log&quot;
+nohup bash run.sh train &gt; &quot;$log&quot; 2&gt;&amp;1 &lt; /dev/null &amp;
+tail -f &quot;$log&quot;</code></pre>
+<p>检查输出中的轨迹数、任务指令、动作块、RTC 配置和保存目录。训练会先计算归一化统计；日志出现 Step 和 loss 后可确认已开始更新。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcniqSTQwCtGRQAfjABjKSyje">飞书原文 · 完整 train.yaml 与启动命令</a></p>
+<h4>3. 加载检查点，启动异步推理</h4>
+    <p>从 <code>&lt;checkpoint_root&gt;/pi05_yam/&lt;experiment&gt;/</code> 选择经验证的检查点，连同该实验的 assets 归一化统计和 <code>runs/&lt;experiment&gt;/effective.yaml</code> 交给推理端。将下方工程目录和检查点替换为部署机实际路径。</p>
+<pre><code>cd /home/ziyu/ziyu/Project/RhOSPolicy
+
+bash scripts/pi05_rtc serve \
+  --checkpoint &quot;模型checkpoint文件夹的完整路径&quot;</code></pre>
+<p>核对相机映射、动作维度和反归一化。使用前缀训练的 checkpoint 时，在支持该模式的测评工作台选「异步推理 + 训练 RTC」。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg#doxcnFlIAJBlwBPrSKtBVjfF6mg">飞书原文 · 启动客户端</a></p>
+<p>预热后测量从观测时间轴起点到新块可供切换的耗时。用高分位耗时加调度余量作为预算，按 <code>d = ceil(预算秒数 × 动作频率)</code> 取整。原执行器以 30 Hz 预测 50 点，每块执行 15 步，固定 d=4，覆盖约 133 ms；错过切换期限会拒绝新块并要求 SAFE_HOLD。部署前核对执行器版本，另行记录 control 到 state 的跟随延迟。<a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnlBX7HCuR1ln1juoGIxjNLf">飞书原文 · delay 与超时处理</a></p>
+<h4>4. 复现离线动作块对照</h4>
+    <p>使用原文另录的 episode 0，保存每次推理的原始动作块。首块取 <code>[0:15]</code>，后续跳过已知的 4 点前缀，取 <code>[4:19]</code>，按 30 Hz 拼接。历史 checkpoint 使用了当时全部示范；另录的这一条只用于离线检查。</p>
+    <p>用同一份原始输出比较原始、仅重叠、仅拟合和两项组合。原文使用 K=8，对同一执行时刻的重叠预测按 w=(k+1)/(K+1) 融合；逐块拟合取 λ=5，惩罚项使用未除以 Δt³ 的三阶差分。保持已承诺前缀。复算右臂 J2 时去掉前 2 秒，保持 30 Hz，分别统计块内和边界 jerk。</p>
+<p><a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg#doxcnVLnViMsCbPMvvsVLxoB18E">飞书原文 · 重叠权重与拟合参数</a></p>
+<h4>5. 实机运行与归档</h4>
+    <p>固定任务、参考摆放、回合数和结束条件，分别运行原版与修改后 RTC。每轮在工作台核对 checkpoint 和模式，结束后回放并标记成败，保存评分后下载整轮包。记录成功数／尝试数，统一完成时间的起止条件；工作台的动作执行时长与整轮 wall_time_seconds 分列。</p>
+    <p>从 inference.jsonl 取模型输出，从 execution.jsonl 核对执行记录，关联关节记录核对实际下发和反馈。按时间戳对齐，用同类下发指令分别计算块边界和整段 jerk。历史表中块边界 jerk RMS 从 390.08 降到 64.76（−83.40%），整段从 175.20 降到 110.93（−36.68%）。这些数值用于核对该次实验。</p>
+    <p><a href="https://scnwi7b7vg8i.feishu.cn/docx/BD6Yd1VfyoYwc4xu8PecUvGfnMb">飞书原文 · 工作台操作与归档字段</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">原版与修改后 RTC 指标表</a></p>
+  </details>
+<details id="sop-dagger" class="method"><summary>DAgger · 部署后接管与纠偏数据采集</summary>
+    <p>先让现有策略自主运行，记录它在哪个摆放位置、哪个子任务第一次出错。用这些失效状态采集人工纠正轨迹，供下一轮模仿学习使用。</p>
+    <ol>
+      <li>先按原布局重复测试，再改变物体位姿、放置区、背景或光照。逐点记录环境条件和现象，例如首次抓偏或仍朝旧位置放置。</li>
+      <li>每个失效点采两类有效轨迹，各 2～3 条。提前介入用于示范正确路径；初错即救要求在首次明显偏离时接管，从当前位置就近纠偏。完成当前子任务、确认夹持或放置稳定后交还模型。</li>
+      <li>静态场景稳定后再测动态追踪。目标仍在视野与工作区内时，观察模型能否自主重新对准。介入过晚、拉回起点重来、人工操作失误、严重遮挡或交还后失稳的轨迹，按原指南作废重采。</li>
+    </ol>
+    <p>平台复测建议：记录失效点、介入类型和接管区间，复测时分别统计自主成功率与人工接管率。人工协助完成的回合单独计数。</p>
+    <p><a href="https://sii-czxy.feishu.cn/wiki/YJnCwdYuKidZiwk2jHoceZQPnyb">飞书原文 · 具身策略 DAgger 数据采集操作指南（SOP）</a></p>
+  </details>
+<details id="sop-rl" class="method"><summary>RL 后训练（以 RECAP 为例）</summary>
+    <p>SFT 策略已可运行，已有成功、失败和人工接管轨迹。</p>
+    <ol>
+      <li>用固定 SFT checkpoint 采集真机回合，记录观测、实际下发动作、反馈、时间戳、成败、结束时刻和接管区间。</li>
+      <li>按回合结果与执行步数构造回报，训练价值模型，估计分段优势并标为 positive 或 negative；将人工纠正动作标为 positive，用两类样本更新条件策略。</li>
+      <li>部署时指定 positive，在独立场景对照原 SFT 策略。分别记录自主成功率、接管率、完成时间及下发 jerk。</li>
+    </ol>
+  </details>
+<details id="sop-harness" class="method"><summary>Harness（CaP / RUA）</summary>
+    <p>将感知与动作技能组织为可重复执行的代码策略。</p>
+    <ol>
+      <li>固定任务、输入输出、可调用的技能和成功条件。保存一组正常、遮挡或抓取失败等场景作为回归用例。</li>
+      <li>以代码策略为例，对照示教划分观察、定位、抓取、放置及结束条件；逐段回放检查状态切换与恢复分支，记录策略版本。采用 RUA 时补录对应实现的入口和配置。</li>
+      <li>在同一批场景比较原策略与新版的自主成功率、完成时间、各阶段失败次数和人工接管次数，关联运行视频。</li>
+    </ol>
+  </details>
+<details id="sop-bspline" class="method"><summary>B-Spline Policy</summary>
+    <p>用样条控制点表示策略输出的未来轨迹。</p>
+    <ol>
+      <li>固定训练集、预测时域和动作频率；确认实现所需的样条次数、节点、控制点数及端点约束。</li>
+      <li>用示范动作拟合控制点，先测重建误差，再训练或加载输出对应参数的策略。按原动作时间轴采样，检查块间衔接和关键接触点。</li>
+      <li>与逐步输出 action 的基线比较末端位置误差、边界跳变、下发 jerk 和实机成功率；单列夹爪开合时刻。</li>
+    </ol>
+  </details>
+<details id="sop-smooth" class="method"><summary>RL 控制丝滑提速</summary>
+    <p>用控制策略同时优化平滑性和任务耗时。</p>
+    <ol>
+      <li>保留原控制器和上游策略作为基线，确定可调动作、任务成功条件及关节速度和加速度限制。</li>
+      <li>在回放或仿真中检查奖励项及动作范围；记录任务进度、耗时、跟随误差和平滑性各项权重。冻结控制策略后做独立实机对照。</li>
+      <li>同时比较成功率、成功回合耗时、下发 jerk、反馈跟随误差及关节报警次数。若 jerk 降低但耗时上升，分别报告两项变化。</li>
+    </ol>
+  </details>
+<h3>控制层单项对照</h3>
+<details id="sop-lowpass" class="method"><summary>连续低通滤波</summary>
+    <p>动作块内部有高频小幅波动。</p>
+    <ol>
+      <li>保留未处理的动作序列，固定采样周期，选择在线可用的因果滤波器。</li>
+      <li>记录阶数和截止频率；跨动作块保留滤波器状态，使同一关节的输出连续衔接。</li>
+      <li>对比下发 jerk RMS、P95、峰值，以及响应延迟和接触时刻偏差。</li>
+    </ol>
+  </details>
+<details id="sop-limits" class="method"><summary>速度、加速度与 jerk 约束规划</summary>
+    <p>启停、急转或相邻目标变化超过关节运动能力。</p>
+    <ol>
+      <li>记录逐关节速度、加速度、jerk 上限和起终点运动状态。</li>
+      <li>按限值重新规划时间轨迹，衔接相邻段的运动状态；保留抓取、插入等关键事件的先后顺序。</li>
+      <li>核对目标导数是否越限，并记录实机跟随误差、完成时间和报警次数。</li>
+    </ol>
+  </details>
+<details id="sop-blend" class="method"><summary>动作块重叠融合</summary>
+    <p>相邻动作块对同一执行时刻给出不同目标。</p>
+    <ol>
+      <li>保存带时间戳的原始动作块，找出重叠且尚未执行的预测。</li>
+      <li>仅融合指向同一时刻的动作，记录窗口长度和权重；沿用 RTC 已承诺前缀。</li>
+      <li>比较切换边界处的位置差、速度差及 jerk 峰值，再检查对新观测的响应延迟。</li>
+    </ol>
+  </details>
+<details id="sop-interp" class="method"><summary>插值与平滑拟合</summary>
+    <p>目标点稀疏，或模型动作频率低于控制频率。</p>
+    <ol>
+      <li>保留原始时间戳、接触关键点和夹爪事件，记录输入、输出频率。</li>
+      <li>对连续关节量补点或拟合，设置端点条件；按事件时刻处理夹爪开关。保存原始与处理后的指令。</li>
+      <li>在同一采样频率下比较 jerk、端点误差和过冲，检查接触与释放时刻是否偏移。</li>
+    </ol>
+  </details>
+<p>操作参考 · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/AieCwPpA5im5q2kK4Nvc9j4xnGg">Demo SOP</a> · <a href="https://scnwi7b7vg8i.feishu.cn/wiki/A5VswOJDjiYJDrkC1mEclETvnPg">Demo 流程化训练及推理</a> · <a href="https://scnwi7b7vg8i.feishu.cn/docx/BybAdlvlxode3kxd3w1cxv1xnvf">RTC jerk 指标对比</a></p>
+  </details>
+  <p id="status" role="status" aria-live="polite">加载中…</p>
+  <ul id="list"></ul>
+</main>
+<footer><span>RhOS Policy / Demo metrics</span><span>数据来自飞书 Demo List；视频保存在本机仓库 media/。</span></footer>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <div>
+      <p class="eyebrow" id="dlgId"></p>
+      <h2 id="dlgTitle"></h2>
+      <div class="tabs" role="tablist" id="tabs"></div>
+    </div>
+    <button type="button" id="close" aria-label="关闭">✕</button>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+<script src="integration.js"></script>
+<script>
+"use strict";
+// Each module has its own video list (uploads[key]) and success rate (metrics[metric]).
+// VLA keeps the original "demo" / successPct keys from the Feishu export.
+const MODULES = [
+  { key: "demo", metric: "successPct", label: "VLA Demo" },
+  { key: "codePolicy", metric: "codePolicySuccessPct", label: "Code Policy Demo" },
+  { key: "vlaOpt", metric: "vlaOptSuccessPct", label: "VLA 优化后" },
+  { key: "codePolicyOpt", metric: "codePolicyOptSuccessPct", label: "Code Policy 优化后" },
+];
+const FLAGS = [["rtc", "加入 RTC（改良训练版本）"], ["finetune", "Finetune"], ["rl", "RL 后训练"],
+  ["harness", "Harness（CaP/RUA）"], ["bspline", "B-Spline Policy"], ["smooth", "RL 控制丝滑提速"]];
+const NONE = "未记录";
+const VIDEO_PATH = /^media\/[0-9a-f]{64}\.(mp4|webm)$/;
+const $ = (id) => document.getElementById(id);
+let demos = [];
+
+// Builds DOM with textContent only, so data is never parsed as HTML.
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  for (const k of kids) n.append(k instanceof Node ? k : String(k));
+  return n;
+}
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+// Missing -> 未记录; a real 0 stays 0.
+function metric(v, unit) {
+  return isNum(v) ? el("span", "", v + unit) : el("span", "none", NONE);
+}
+function text(v) {
+  return v === null || v === undefined || v === "" ? el("span", "none", NONE) : el("span", "", v);
+}
+function list(arr, empty) {
+  if (!Array.isArray(arr) || !arr.length) return el("span", "none", empty);
+  return el("ul", "", ...arr.map((x) => el("li", "", x)));
+}
+function kv(pairs, cls) {
+  const dl = el("dl", cls);
+  for (const [k, v] of pairs) dl.append(el("dt", "", k), el("dd", "", v));
+  return dl;
+}
+function safeUrl(u) {
+  try { const p = new URL(u); return p.protocol === "https:" ? p.href : null; } catch { return null; }
+}
+const videosOf = (d, key) => ((d.uploads || {})[key] || []).filter((v) => v && VIDEO_PATH.test(v.path));
+const rateOf = (d, mod) => (d.metrics || {})[mod.metric];
+const videoCount = (d) => MODULES.reduce((n, m) => n + videosOf(d, m.key).length, 0);
+function methodTags(d) {
+  const f = d.flags || {};
+  return el("div", "tags", ...FLAGS.filter(([k]) => f[k] === true).map(([k, label]) => {
+    const a = el("a", "tag", label + " SOP");
+    a.href = "#sop-" + k;
+    return a;
+  }));
+}
+
+function card(d) {
+  const first = MODULES.map((m) => videosOf(d, m.key)[0]).find(Boolean);
+  const thumb = el("div", "thumb");
+  if (first) {
+    const v = el("video");
+    v.muted = true; v.preload = "metadata"; v.src = first.path + "#t=0.5"; v.setAttribute("aria-hidden", "true");
+    thumb.append(v, el("span", "play", "▶"));
+  } else {
+    thumb.append("暂无视频");
+  }
+  const mods = el("div", "mods", ...MODULES.map((m) => {
+    const r = rateOf(d, m), n = videosOf(d, m.key).length;
+    return el("div", "mod" + (isNum(r) || n ? "" : " empty"),
+      el("span", "k", m.label),
+      isNum(r) ? el("span", "v", r + "%") : el("span", "none", NONE),
+      el("span", "n", n ? `${n} 个视频` : "无视频"));
+  }));
+  const btn = el("button", "",
+    thumb,
+    el("h2", "", d.name || NONE),
+    el("span", "id", d.id),
+    el("div", "tags", ...(d.machines || []).map((x) => el("span", "tag", x)), ...(d.stage || []).map((x) => el("span", "tag stage", x))),
+    el("p", "desc", d.descriptionZh || d.descriptionEn || "暂无描述"),
+    mods);
+  btn.type = "button";
+  btn.setAttribute("aria-label", `查看 ${d.name || d.id} 的视频与指标`);
+  btn.onclick = () => openDemo(d);
+  return el("li", "card", btn);
+}
+
+function panel(d, mod) {
+  const vids = videosOf(d, mod.key), r = rateOf(d, mod);
+  const head = el("div", "panel-head",
+    el("span", "", mod.label + " 成功率"),
+    isNum(r) ? el("span", "big", r + "%") : el("span", "none", NONE),
+    el("span", "none", `${vids.length} 个视频`));
+  if (!vids.length) {
+    const a = el("a", "", "去上传");
+    a.href = "manage.html";
+    return el("section", "", head, el("div", "empty-panel", `${mod.label} 还没有视频。`, a));
+  }
+  return el("section", "", head, el("div", "videos", ...vids.map((v, i) => {
+    const video = el("video");
+    video.controls = true; video.playsInline = true; video.preload = i === 0 ? "metadata" : "none"; video.src = v.path;
+    return el("figure", "", video, el("figcaption", "", v.name || v.path));
+  })));
+}
+
+function openDemo(d) {
+  const m = d.metrics || {}, j = m.jerkPct || {}, raw = m.raw || {}, f = d.flags || {}, v = d.videos || {};
+  $("dlgId").textContent = d.id;
+  $("dlgTitle").textContent = d.name || NONE;
+  const area = el("div");
+  const tabs = MODULES.map((mod) => {
+    const b = el("button", "", mod.label, el("span", "n", videosOf(d, mod.key).length));
+    b.type = "button"; b.setAttribute("role", "tab");
+    b.onclick = () => select(mod);
+    return b;
+  });
+  function select(mod) {
+    for (const x of area.querySelectorAll("video")) x.pause();
+    MODULES.forEach((x, i) => tabs[i].setAttribute("aria-selected", String(x === mod)));
+    area.replaceChildren(panel(d, mod));
+  }
+  $("tabs").replaceChildren(...tabs);
+  select(MODULES.find((x) => videosOf(d, x.key).length) || MODULES[0]);
+
+  const url = safeUrl(d.sourceUrl);
+  const link = url ? el("a", "", "在飞书中打开") : el("span", "none", NONE);
+  if (url) { link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+  $("dlgBody").replaceChildren(
+    d.descriptionZh ? el("p", "", d.descriptionZh) : "",
+    d.descriptionEn ? el("p", "none", d.descriptionEn) : "",
+    area,
+    el("h3", "", "全部指标"),
+    kv([
+      ["模型", text(d.model)],
+      ["负责人", text((d.owners || []).join("、"))],
+      ["机器", text((d.machines || []).join("、"))],
+      ["阶段", text((d.stage || []).join("、"))],
+      ...MODULES.map((mod) => [mod.label + " 成功率", metric(rateOf(d, mod), "%")]),
+      ["平均完成时间", metric(m.completionSeconds, " 秒")],
+      ["Jerk RMS", metric(j.rms, "%")],
+      ["Jerk P95", metric(j.p95, "%")],
+      ["Jerk Peak", metric(j.peak, "%")],
+      ...FLAGS.map(([k, label]) => [label, f[k] === true ? "是" : f[k] === false ? "否" : el("span", "none", NONE)]),
+      ["优化方法 SOP", methodTags(d)],
+    ], "kv"),
+    el("p", "none", "Jerk 为相对示教对应中位数的百分比，100% 表示与示教相同。"),
+    el("h3", "", "原记录"),
+    kv([
+      ["原文·成功率", text(raw.success)],
+      ["原文·完成时间", text(raw.time)],
+      ["原文·平滑性", text(raw.jerk)],
+      ["飞书附件", list([...(v.demo || []), ...(v.codePolicy || [])], "无")],
+      ["记录 ID", d.id],
+      ["飞书原记录", link],
+    ], "kv"));
+  $("dlg").showModal();
+  $("dlg").scrollTop = 0;
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase(), mc = $("machine").value, st = $("stage").value, sort = $("sort").value;
+  let rows = demos.filter((d) =>
+    (!q || [d.name, d.descriptionZh, d.descriptionEn].some((s) => typeof s === "string" && s.toLowerCase().includes(q))) &&
+    (!mc || (d.machines || []).includes(mc)) &&
+    (!st || (d.stage || []).includes(st)));
+  if (sort === "video") {
+    rows = rows.slice().sort((a, b) => videoCount(b) - videoCount(a));
+  } else if (sort) {
+    const sign = sort === "asc" ? 1 : -1;
+    // Stable sort; records without a success rate always go last.
+    rows = rows.slice().sort((a, b) => {
+      const x = a.metrics && a.metrics.successPct, y = b.metrics && b.metrics.successPct;
+      if (!isNum(x) || !isNum(y)) return isNum(x) ? -1 : isNum(y) ? 1 : 0;
+      return sign * (x - y);
+    });
+  }
+  $("list").replaceChildren(...rows.map(card));
+  $("status").className = "";
+  $("status").textContent = rows.length ? `共 ${demos.length} 条，显示 ${rows.length} 条` : "没有符合条件的 Demo，请调整搜索或筛选条件。";
+}
+
+function fillOptions(id, field) {
+  const vals = [...new Set(demos.flatMap((d) => d[field] || []))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  for (const v of vals) { const o = el("option", "", v); o.value = v; $(id).append(o); }
+}
+function fillLegend() {
+  $("legend").replaceChildren(...MODULES.map((mod) => {
+    const withVideo = demos.filter((d) => videosOf(d, mod.key).length).length;
+    const withRate = demos.filter((d) => isNum(rateOf(d, mod))).length;
+    return el("li", "", el("b", "", withVideo), `${mod.label} 有视频`, el("span", "none", `（${withRate} 条有成功率）`));
+  }));
+}
+
+$("close").onclick = () => $("dlg").close();
+$("dlg").addEventListener("close", () => { for (const x of $("dlg").querySelectorAll("video")) x.pause(); });
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+
+async function load() {
+  $("status").className = "";
+  $("status").textContent = "加载中…";
+  try {
+    const res = await fetch("data/demos.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.demos)) throw new Error("数据格式不正确：缺少 demos 数组");
+    demos = data.demos.filter((d) => d && typeof d.id === "string");
+    await applyUpdates(demos);
+    fillOptions("machine", "machines");
+    fillOptions("stage", "stage");
+    fillLegend();
+    for (const id of ["q", "machine", "stage", "sort"]) $(id).addEventListener("input", render);
+    render();
+  } catch (e) {
+    const retry = el("button", "", "重试");
+    retry.type = "button";
+    retry.onclick = load;
+    $("status").className = "error";
+    $("status").replaceChildren(`数据加载失败（${e.message}）。请在仓库根目录运行 python3 server.py 后访问。 `, retry);
+  }
+}
+function openMethod(hash) {
+  if (!hash.startsWith("#sop-")) return;
+  const target = document.getElementById(hash.slice(1));
+  if (target === $("sop-library")) {
+    target.open = true;
+    return;
+  }
+  if (!target || !target.classList.contains("method")) return;
+  if ($("dlg").open) $("dlg").close();
+  $("sop-library").open = true;
+  target.open = true;
+  target.scrollIntoView();
+}
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href^='#sop-']");
+  if (link) openMethod(link.hash);
+});
+window.addEventListener("hashchange", () => openMethod(location.hash));
+openMethod(location.hash);
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+demo-source*.ndjson
+demo-source*.manifest.json
+__pycache__/

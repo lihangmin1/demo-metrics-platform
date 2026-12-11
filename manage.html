@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RhOS · Demo 数据录入</title><style>body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#17283c}label{display:block;margin:.75rem 0}input,select,button{font:inherit;padding:.35rem;max-width:100%}button{cursor:pointer}fieldset{margin:1rem 0}output{display:block;color:#124d73}</style>
+<a href="./">返回 Demo 目录</a><h1>上传视频与录入指标</h1>
+<p>在仓库中启动 <code>python3 server.py</code> 后从本机访问此页。保存后返回目录可查看结果。</p>
+<details><summary>新建 Demo</summary>
+<form id="create"><fieldset><legend>新 Demo</legend>
+<label>任务名称 <input name="name" maxlength="160" required></label>
+<label>任务描述 <input name="descriptionZh" maxlength="1000"></label>
+<button>创建并选中</button></fieldset></form></details>
+<label>选择 Demo <select id="demo"></select></label>
+<form id="metric"><fieldset><legend>实测指标</legend><p>只填写本次更新的指标。jerk 三项分别以对应示教中位数为 100%。</p>
+<label>VLA Demo 成功率（%） <input name="successPct" type="number" min="0" max="100" step="any"></label>
+<label>Code Policy Demo 成功率（%） <input name="codePolicySuccessPct" type="number" min="0" max="100" step="any"></label>
+<label>VLA 优化后成功率（%） <input name="vlaOptSuccessPct" type="number" min="0" max="100" step="any"></label>
+<label>Code Policy 优化后成功率（%） <input name="codePolicyOptSuccessPct" type="number" min="0" max="100" step="any"></label>
+<label>平均完成时间（秒） <input name="completionSeconds" type="number" min="0" step="any"></label>
+<label>Jerk RMS（%） <input name="rms" type="number" min="0" step="any"></label>
+<label>Jerk P95（%） <input name="p95" type="number" min="0" step="any"></label>
+<label>Jerk 绝对峰值（%） <input name="peak" type="number" min="0" step="any"></label>
+<button>保存指标</button></fieldset></form>
+<form id="upload"><fieldset><legend>上传视频</legend><label>类别 <select id="kind"><option value="demo">VLA Demo</option><option value="codePolicy">Code Policy Demo</option><option value="vlaOpt">VLA 优化后</option><option value="codePolicyOpt">Code Policy 优化后</option></select></label>
+<label>选择 MP4 或 WebM（最大 50 MiB） <input type="file" accept=".mp4,.webm" id="file" multiple required></label><button>上传视频</button></fieldset></form>
+<output id="msg" role="status"></output>
+<script src="integration.js"></script>
+<script>
+const $=s=>document.getElementById(s);
+async function load(){
+ const r=await fetch("data/demos.json");if(!r.ok)throw Error("读取目录失败");
+ const demos=(await r.json()).demos;
+ await appendCustomDemos(demos);
+ $("demo").replaceChildren();
+ for(const d of demos)$("demo").add(new Option(d.name+" · "+d.id,d.id));
+}
+let requestId=crypto.randomUUID();
+$("create").oninput=()=>{requestId=crypto.randomUUID()};
+$("create").onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.target, button=form.querySelector("button");
+ button.disabled=true;
+ try {
+   const values=Object.fromEntries(new FormData(form));
+   const response=await fetch("api/demos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,requestId})});
+   if(!response.ok) throw Error("创建失败（HTTP "+response.status+"）");
+   const record=await response.json();
+   await load();
+   $("demo").value=record.id;
+   $("demo").dispatchEvent(new Event("change"));
+   form.reset();requestId=crypto.randomUUID();
+   $("msg").textContent="已创建并选中 "+record.name+"，可继续上传视频和填写指标。";
+ } catch(error){$("msg").textContent=error.message} finally {button.disabled=false}
+};
+load().catch(e=>$("msg").textContent=e.message);
+$("demo").onchange=()=>{ $("metric").reset();$("upload").reset();$("msg").textContent="" };
+async function save(form,path,q,body){
+ const button=form.querySelector("button");button.disabled=true;
+ try{
+ q.set("id",$("demo").value);$("msg").textContent="正在保存…";
+ const r=await fetch("api/"+path+"?"+q,{method:"POST",body});
+ if(r.status!==204)throw Error("保存失败（HTTP "+r.status+"）。请确认已用 server.py 启动，并核对输入。");
+ form.reset();$("msg").textContent="已保存。返回目录查看。";
+ }catch(e){$("msg").textContent=e.message}finally{button.disabled=false}
+}
+$("metric").onsubmit=e=>{e.preventDefault();const vals=Object.fromEntries([...new FormData(e.target)].filter(([,v])=>v!=="").map(([k,v])=>[k,Number(v)]));if(!Object.keys(vals).length){$("msg").textContent="请至少填写一个指标";return}save(e.target,"metrics",new URLSearchParams(),JSON.stringify(vals))};
+$("upload").onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.target, button=form.querySelector("button");
+ const files=Array.from($("file").files), kind=$("kind").value, id=$("demo").value;
+ if(files.some(f=>f.size>50*1024*1024)){ $("msg").textContent="每个视频最大 50 MiB"; return }
+ if(!id){ $("msg").textContent="请先选择 Demo"; return }
+ button.disabled=true;
+ let saved=0;
+ try {
+   for(const file of files){
+     $("msg").textContent="正在上传 "+(saved+1)+"/"+files.length+" · "+file.name;
+     const query=new URLSearchParams({id,kind,name:file.name});
+     const res=await fetch("api/video?"+query,{method:"POST",body:file});
+     if(!res.ok)throw Error(file.name+" 上传失败（HTTP "+res.status+"）");
+     saved++;
+   }
+   form.reset();$("msg").textContent="已保存 "+saved+" 个视频。";
+ }catch(error){$("msg").textContent="已完成 "+saved+"/"+files.length+"。"+error.message+"，可重试同一批文件。"}
+ finally{button.disabled=false}
+};
+</script></html>

@@ -1,0 +1,1101 @@
+{
+  "sourceRowCount": 28,
+  "demos": [
+    {
+      "id": "reczz28L9XQ7vZz8",
+      "name": "组装三明治",
+      "descriptionZh": "用两片面包和一片生菜叶在盘子里组装一个三明治。",
+      "descriptionEn": "Assemble a sandwich on the plate using two slices of bread and a lettuce leaf.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "RL 数据采集"
+      ],
+      "model": "pi05",
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 70.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "70",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "20261009-113407.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7vZz8"
+    },
+    {
+      "id": "reczz28L9XQ7tZ1m",
+      "name": "Memory 任务 - 1",
+      "descriptionZh": "桌子上，红色、绿色和蓝色的积木与三个盖子随机摆放。从当前视角出发，用盖子从左到右盖住积木，再按照红色、绿色、蓝色的顺序依次揭开盖子。",
+      "descriptionEn": "On the table, red, green, and blue blocks are arranged randomly along with three lids. From the current viewpoint, cover the blocks from left to right using the lids, and then uncover them again in the sequence red, green, and blue.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "RL 数据采集"
+      ],
+      "model": "SimpleMemVLA",
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 30.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "30",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "demo-mainbgr.mp4",
+          "demo-main.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7tZ1m"
+    },
+    {
+      "id": "reczz28L9XQ7udFr",
+      "name": "Memory 任务 - 2",
+      "descriptionZh": "桌面上有四块垫子（黑色）、一个方块（红色）和一个按钮。方块初始放在其中一块垫子上。机器人需要记住它的初始位置，先将方块移到四块垫子之间的中心区域，再按下按钮，最后将方块放回原来的垫子。",
+      "descriptionEn": "There are four mats, one block, and a button on the table. One block is on one of the mats. First, put the block to the center, then press the button. Then, put the block back in its original position.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "RL 数据采集"
+      ],
+      "model": "SimpleMemVLA",
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 60.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "60",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7udFr"
+    },
+    {
+      "id": "reczz28L9XQ7uZMD",
+      "name": "抓放香肠",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "YAM-1"
+      ],
+      "stage": [
+        "SFT 训练"
+      ],
+      "model": "pi0",
+      "owners": [
+        "王梓宇"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 76.7,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "76.7",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "9df85674f166b9dd7d1671180d40157f.mp4"
+        ],
+        "codePolicy": [
+          "c12f1d6e0f7f2e085221c2e42b2ce593.mp4"
+        ]
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7uZMD"
+    },
+    {
+      "id": "reczz28L9XQ7uhw0",
+      "name": "盖章",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "YAM-1"
+      ],
+      "stage": [
+        "SFT 训练"
+      ],
+      "model": "pi0",
+      "owners": [
+        "王梓宇"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 13.3,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "13.3",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "6d9a9442a6b44b724ee48c206b67986d.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7uhw0"
+    },
+    {
+      "id": "reczz28L9YIi7RQZ",
+      "name": "insert block",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "YAM-1"
+      ],
+      "stage": [
+        "SFT 训练"
+      ],
+      "model": "pi0",
+      "owners": [
+        "王梓宇"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 6.7,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "6.7",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "22715ac60c15f1edb435bdb0aba25410.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9YIi7RQZ"
+    },
+    {
+      "id": "reczz28LJCoWk4jy",
+      "name": "人形机器人舞蹈",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": "SONIC",
+      "owners": [
+        "张宸硕",
+        "李晋蔚"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "VID_20261009_204513.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LJCoWk4jy"
+    },
+    {
+      "id": "reczz28LJRKKEd76",
+      "name": "人形机器人遥操",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": "SONIC",
+      "owners": [
+        "张宸硕",
+        "李晋蔚"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "mmexport1791548983522.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LJRKKEd76"
+    },
+    {
+      "id": "reczz28LLR21NQLM",
+      "name": "拿走重物",
+      "descriptionZh": "拿走天平上更重的物体",
+      "descriptionEn": "Pick up the heavier object on the balance.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "SFT 训练"
+      ],
+      "model": "pi05",
+      "owners": [
+        "刘晨远"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 50.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "50",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "微信视频2026-10-09_222810_641.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LLR21NQLM"
+    },
+    {
+      "id": "reczz28NJPCo2TeD",
+      "name": "轮式 移动中抓住桌面物体",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "R1 Lite"
+      ],
+      "stage": [
+        "SFT 数据采集"
+      ],
+      "model": null,
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJPCo2TeD"
+    },
+    {
+      "id": "reczz28NJQN7Ao3U",
+      "name": "不同高度位置 物体的抓取（脆弱水果 刚体）",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQN7Ao3U"
+    },
+    {
+      "id": "reczz28NJQflwtjl",
+      "name": "电焊模拟（先 sim 试一下）",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQflwtjl"
+    },
+    {
+      "id": "reczz28NJQurPy1F",
+      "name": "无人车插电",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQurPy1F"
+    },
+    {
+      "id": "reczz28NJR8Owdth",
+      "name": "无人车外部巡检 清洁",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJR8Owdth"
+    },
+    {
+      "id": "reczz28NJRJ7j1rz",
+      "name": "无人车内部清洁",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJRJ7j1rz"
+    },
+    {
+      "id": "reczz28NNS480ZFQ",
+      "name": "扎扎带",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [
+        "RL 数据采集"
+      ],
+      "model": "pi05",
+      "owners": [
+        "曾宪超"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNS480ZFQ"
+    },
+    {
+      "id": "reczz28NNbPhSnf1",
+      "name": "组装三明治加长版",
+      "descriptionZh": "设置好三明治准备台，然后用两片面包和一片生菜在盘子里组装一个三明治。",
+      "descriptionEn": "Set up the sandwich prep station,then assemble a sandwich on the plate using two slices of bread and a lettuce leaf.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "SFT 数据采集"
+      ],
+      "model": null,
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhSnf1"
+    },
+    {
+      "id": "reczz28NNbPhRpfZ",
+      "name": "平衡天平",
+      "descriptionZh": "抓取放置砝码，调整游码，直至天平平衡。",
+      "descriptionEn": "Pick and place the weights, adjust the riders, until the balance is level.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "SFT 训练"
+      ],
+      "model": null,
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhRpfZ"
+    },
+    {
+      "id": "reczz28NNbPhSQGM",
+      "name": "切香肠",
+      "descriptionZh": "拿起刀，将香肠放在中间，然后用刀把香肠切成任意数量的段，再用刀把所有切好的香肠块推到右边的盘子里。",
+      "descriptionEn": "Pick up the knife, place the sausage in the center, then cut the sausage into any number of segments with the knife, and push all cut sausage pieces to the plate on the right using the knife.",
+      "machines": [
+        "YAM-2"
+      ],
+      "stage": [
+        "未开始"
+      ],
+      "model": null,
+      "owners": [
+        "周新宇",
+        "曾宪超"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhSQGM"
+    },
+    {
+      "id": "reczz28NNbPhUWM2",
+      "name": "打开柜门（边移动边打开，测试 R1 Lite pipeline）",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "R1 Lite"
+      ],
+      "stage": [
+        "未开始"
+      ],
+      "model": null,
+      "owners": [
+        "项裕顺"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhUWM2"
+    },
+    {
+      "id": "reczz28NNbPhR4iR",
+      "name": "串香肠",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [
+        "未开始"
+      ],
+      "model": null,
+      "owners": [
+        "周新宇",
+        "曾宪超"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhR4iR"
+    },
+    {
+      "id": "reczz28NYZPEA7Px",
+      "name": "人形机器人快递盒拾起",
+      "descriptionZh": "捡起盒子放在桌子上",
+      "descriptionEn": "Pick up the box and place it on the table",
+      "machines": [],
+      "stage": [],
+      "model": "GR00T + SONIC",
+      "owners": [
+        "张宸硕",
+        "李晋蔚"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 60.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "60",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "d3f671ebb3dee6f918ce0179650a30e5.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NYZPEA7Px"
+    },
+    {
+      "id": "reczz28NzubqosoX",
+      "name": "灵巧手挂耳咖啡",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "R1 Pro",
+        "因时"
+      ],
+      "stage": [
+        "未开始"
+      ],
+      "model": null,
+      "owners": [
+        "刘晨远"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NzubqosoX"
+    },
+    {
+      "id": "reczz28O7Qup0ioH",
+      "name": "铁板烧杂耍",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [],
+      "stage": [],
+      "model": null,
+      "owners": [],
+      "flags": {
+        "rtc": false,
+        "finetune": false,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": null,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": null,
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28O7Qup0ioH"
+    },
+    {
+      "id": "reczz28OLS5bLfTZ",
+      "name": "试管抓放",
+      "descriptionZh": "抓起试管放入试管架",
+      "descriptionEn": null,
+      "machines": [
+        "Xtrainer"
+      ],
+      "stage": [],
+      "model": "PI05",
+      "owners": [
+        "李航敏"
+      ],
+      "flags": {
+        "rtc": false,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 67.0,
+        "completionSeconds": null,
+        "jerkPct": {
+          "rms": null,
+          "p95": null,
+          "peak": null
+        },
+        "raw": {
+          "success": "67",
+          "time": null,
+          "jerk": null
+        }
+      },
+      "videos": {
+        "demo": [
+          "a88b59351a6724ecd2936fed3a3d89d8.mp4"
+        ],
+        "codePolicy": []
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28OLS5bLfTZ"
+    },
+    {
+      "id": "reczz28OLUift7Ot",
+      "name": "insert block",
+      "descriptionZh": null,
+      "descriptionEn": null,
+      "machines": [
+        "YAM-1"
+      ],
+      "stage": [],
+      "model": null,
+      "owners": [
+        "李航敏"
+      ],
+      "flags": {
+        "rtc": true,
+        "finetune": true,
+        "rl": false,
+        "harness": false,
+        "bspline": false,
+        "smooth": false
+      },
+      "metrics": {
+        "successPct": 56.7,
+        "completionSeconds": 14.3,
+        "jerkPct": {
+          "rms": 56.86,
+          "p95": 140.45,
+          "peak": 45.78
+        },
+        "raw": {
+          "success": "56.7",
+          "time": "14.3s",
+          "jerk": "56.86%，140.45%，45.78%"
+        }
+      },
+      "videos": {
+        "demo": [
+          "60e1f30f9655c46d215525ee225125dd.mp4"
+        ],
+        "codePolicy": [
+          "92223f4040ed07eb936cd0e3a6c69fbc.mp4",
+          "1cbbc928bb053d4f9f7084129f8f031c.mp4"
+        ]
+      },
+      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28OLUift7Ot"
+    }
+  ]
+}
