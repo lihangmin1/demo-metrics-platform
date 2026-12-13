@@ -1,0 +1,8 @@
+[
+  {
+    "id": "lab",
+    "label": "实验室存储服务器",
+    "url": "https://storage.example.com/vla",
+    "tokenEnv": "VLA_LAB_TOKEN"
+  }
+]

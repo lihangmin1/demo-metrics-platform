@@ -4,7 +4,6 @@ import json
 import re
 from pathlib import Path
 
-BASE = "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr"
 FLAGS = {
     "rtc": "是否加入RTC(改良训练版本）",
     "finetune": "是否 finetune",
@@ -39,7 +38,6 @@ def convert(row):
                     "raw": {"success": sr, "time": duration, "jerk": jerk}},
         "videos": {k: [v["name"] for v in row[col] or []]
                    for k, col in (("demo", "demo 视频"), ("codePolicy", "code policy demo视频"))},
-        "sourceUrl": BASE + "&record=" + row["record_id"],
     }
 
 
@@ -50,5 +48,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.ndjson.read_text().splitlines() if line.strip()]
     demos = [convert(r) for r in rows if (r["任务"] or "").strip()]
-    result = {"sourceRowCount": len(rows), "demos": demos}
+    result = {"demos": demos}
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

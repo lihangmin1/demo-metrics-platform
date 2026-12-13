@@ -1,71 +1,48 @@
-"""Download Demo List video attachments so the catalog can play them inline.
-
-Usage: python3 scripts/sync_videos.py demo-source.ndjson
-Videos go to media/<sha256>.mp4 and are registered in data/updates.json,
-the same format server.py uses for uploads. Already-registered files are skipped.
-"""
+"""Register videos from a local directory arranged as <task id>/<category>/<filename>."""
 import argparse
 import hashlib
 import json
-import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from server import atomic_write  # noqa: E402
-
-BASE_TOKEN = "ZTbmb3NHxaKET5sqQamcRG09nNc"
-TABLE_ID = "tblroGjlogbfG4ff"
-COLUMNS = {"demo": "demo 视频", "codePolicy": "code policy demo视频"}
-
-
-def download(record_id, token, folder):
-    folder.mkdir()
-    subprocess.run(["lark-cli", "base", "+record-download-attachment", "--as", "user",
-                    "--base-token", BASE_TOKEN, "--table-id", TABLE_ID, "--record-id", record_id,
-                    "--file-token", token, "--output", str(folder)],
-                   check=True, stdout=subprocess.DEVNULL, cwd=ROOT)
-    (path,) = folder.iterdir()
-    return path
+from server import OPTS, VIDEO_KIND, atomic_write  # noqa: E402
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ndjson", type=Path)
-    rows = [json.loads(l) for l in parser.parse_args().ndjson.read_text().splitlines() if l.strip()]
-    known = {d["id"] for d in json.loads((ROOT / "data/demos.json").read_text())["demos"]}
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    if not args.directory.is_dir():
+        parser.error("请选择本地视频目录")
+    tasks = json.loads((ROOT / "data/demos.json").read_text())["demos"]
+    tasks += json.loads((ROOT / "data/custom-demos.json").read_text())
     dest = ROOT / "data/updates.json"
     updates = json.loads(dest.read_text())
     (ROOT / "media").mkdir(exist_ok=True)
     added = 0
-    # lark-cli only writes under the cwd, /tmp or ~/files, so stage inside the repo.
-    with tempfile.TemporaryDirectory(dir=ROOT / "media") as tmp:
-        for row in rows:
-            rid = row["record_id"]
-            if rid not in known:
+    for task in tasks:
+        for kind in OPTS:
+            if task.get("category") and VIDEO_KIND[task["category"]] != kind:
                 continue
-            for kind, col in COLUMNS.items():
-                for att in row.get(col) or []:
-                    ext = Path(att["name"]).suffix.lower()
-                    videos = updates.setdefault(rid, {}).setdefault("videos", {}).setdefault(kind, [])
-                    if ext not in (".mp4", ".webm") or any(v.get("token") == att["file_token"] for v in videos):
-                        continue
-                    part = download(rid, att["file_token"], Path(tmp) / att["file_token"])
-                    data = part.read_bytes()
-                    if not ((ext == ".mp4" and data[4:8] == b"ftyp") or (ext == ".webm" and data.startswith(bytes.fromhex("1a45dfa3")))):
-                        print(f"跳过非视频文件 {rid} {att['name']}", file=sys.stderr)
-                        continue
-                    rel = "media/" + hashlib.sha256(data).hexdigest() + ext
-                    if not (ROOT / rel).exists():
-                        shutil.move(part, ROOT / rel)
-                    videos.append({"name": att["name"], "path": rel, "token": att["file_token"]})
-                    # Save after each file so an interrupted run keeps its progress.
-                    atomic_write(dest, (json.dumps(updates, ensure_ascii=False, indent=2) + "\n").encode())
+            for path in sorted((args.directory / task["id"] / kind).glob("*")):
+                ext = path.suffix.lower()
+                if not path.is_file() or ext not in (".mp4", ".webm"):
+                    continue
+                data = path.read_bytes()
+                if not ((ext == ".mp4" and data[4:8] == b"ftyp") or
+                        (ext == ".webm" and data.startswith(bytes.fromhex("1a45dfa3")))):
+                    continue
+                rel = "media/" + hashlib.sha256(data).hexdigest() + ext
+                videos = updates.setdefault(task["id"], {}).setdefault("videos", {}).setdefault(kind, [])
+                if not (ROOT / rel).exists():
+                    atomic_write(ROOT / rel, data)
+                if not any(v["path"] == rel for v in videos):
+                    videos.append({"name": path.name, "path": rel})
                     added += 1
-                    print(f"已下载 {rid} {kind} {att['name']}")
+    if added:
+        atomic_write(dest, (json.dumps(updates, ensure_ascii=False, indent=2) + "\n").encode())
     print(f"新增 {added} 个视频")
 
 

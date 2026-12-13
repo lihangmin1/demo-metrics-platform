@@ -1,5 +1,4 @@
 {
-  "sourceRowCount": 28,
   "demos": [
     {
       "id": "reczz28L9XQ7vZz8",
@@ -25,7 +24,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 70.0,
+        "successPct": 70,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -43,8 +42,7 @@
           "20261009-113407.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7vZz8"
+      }
     },
     {
       "id": "reczz28L9XQ7tZ1m",
@@ -70,7 +68,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 30.0,
+        "successPct": 30,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -89,8 +87,7 @@
           "demo-main.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7tZ1m"
+      }
     },
     {
       "id": "reczz28L9XQ7udFr",
@@ -116,7 +113,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 60.0,
+        "successPct": 60,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -132,8 +129,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7udFr"
+      }
     },
     {
       "id": "reczz28L9XQ7uZMD",
@@ -179,8 +175,7 @@
         "codePolicy": [
           "c12f1d6e0f7f2e085221c2e42b2ce593.mp4"
         ]
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7uZMD"
+      }
     },
     {
       "id": "reczz28L9XQ7uhw0",
@@ -224,8 +219,7 @@
           "6d9a9442a6b44b724ee48c206b67986d.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9XQ7uhw0"
+      }
     },
     {
       "id": "reczz28L9YIi7RQZ",
@@ -269,8 +263,7 @@
           "22715ac60c15f1edb435bdb0aba25410.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28L9YIi7RQZ"
+      }
     },
     {
       "id": "reczz28LJCoWk4jy",
@@ -311,8 +304,7 @@
           "VID_20261009_204513.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LJCoWk4jy"
+      }
     },
     {
       "id": "reczz28LJRKKEd76",
@@ -353,8 +345,7 @@
           "mmexport1791548983522.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LJRKKEd76"
+      }
     },
     {
       "id": "reczz28LLR21NQLM",
@@ -380,7 +371,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 50.0,
+        "successPct": 50,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -398,8 +389,7 @@
           "微信视频2026-10-09_222810_641.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28LLR21NQLM"
+      }
     },
     {
       "id": "reczz28NJPCo2TeD",
@@ -441,8 +431,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJPCo2TeD"
+      }
     },
     {
       "id": "reczz28NJQN7Ao3U",
@@ -478,8 +467,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQN7Ao3U"
+      }
     },
     {
       "id": "reczz28NJQflwtjl",
@@ -515,8 +503,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQflwtjl"
+      }
     },
     {
       "id": "reczz28NJQurPy1F",
@@ -552,8 +539,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJQurPy1F"
+      }
     },
     {
       "id": "reczz28NJR8Owdth",
@@ -589,8 +575,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJR8Owdth"
+      }
     },
     {
       "id": "reczz28NJRJ7j1rz",
@@ -626,8 +611,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NJRJ7j1rz"
+      }
     },
     {
       "id": "reczz28NNS480ZFQ",
@@ -667,8 +651,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNS480ZFQ"
+      }
     },
     {
       "id": "reczz28NNbPhSnf1",
@@ -710,8 +693,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhSnf1"
+      }
     },
     {
       "id": "reczz28NNbPhRpfZ",
@@ -753,8 +735,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhRpfZ"
+      }
     },
     {
       "id": "reczz28NNbPhSQGM",
@@ -797,8 +778,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhSQGM"
+      }
     },
     {
       "id": "reczz28NNbPhUWM2",
@@ -840,8 +820,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhUWM2"
+      }
     },
     {
       "id": "reczz28NNbPhR4iR",
@@ -882,8 +861,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NNbPhR4iR"
+      }
     },
     {
       "id": "reczz28NYZPEA7Px",
@@ -906,7 +884,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 60.0,
+        "successPct": 60,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -924,8 +902,7 @@
           "d3f671ebb3dee6f918ce0179650a30e5.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NYZPEA7Px"
+      }
     },
     {
       "id": "reczz28NzubqosoX",
@@ -968,8 +945,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28NzubqosoX"
+      }
     },
     {
       "id": "reczz28O7Qup0ioH",
@@ -1005,8 +981,7 @@
       "videos": {
         "demo": [],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28O7Qup0ioH"
+      }
     },
     {
       "id": "reczz28OLS5bLfTZ",
@@ -1030,7 +1005,7 @@
         "smooth": false
       },
       "metrics": {
-        "successPct": 67.0,
+        "successPct": 67,
         "completionSeconds": null,
         "jerkPct": {
           "rms": null,
@@ -1048,8 +1023,7 @@
           "a88b59351a6724ecd2936fed3a3d89d8.mp4"
         ],
         "codePolicy": []
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28OLS5bLfTZ"
+      }
     },
     {
       "id": "reczz28OLUift7Ot",
@@ -1094,8 +1068,7 @@
           "92223f4040ed07eb936cd0e3a6c69fbc.mp4",
           "1cbbc928bb053d4f9f7084129f8f031c.mp4"
         ]
-      },
-      "sourceUrl": "https://scnwi7b7vg8i.feishu.cn/wiki/T1zzwnMjSip9VOkn7OBclfUDnQf?table=tblroGjlogbfG4ff&view=vewcRtYgNr&record=reczz28OLUift7Ot"
+      }
     }
   ]
 }

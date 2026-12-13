@@ -1,3 +1,6 @@
 demo-source*.ndjson
 demo-source*.manifest.json
 __pycache__/
+
+/.vla/
+/vla-servers.json

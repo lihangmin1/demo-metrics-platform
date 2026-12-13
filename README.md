@@ -1,65 +1,50 @@
 # 机器人 Demo 指标平台
 
-数据源为飞书 Demo List。2026-12-11 的快照含 28 条记录，其中 26 条有任务名，2 条空行跳过。[打开指标数据](data/demos.json) · [前端协作说明](FRONTEND.md)
+使用 Python 3.9+，无需安装第三方依赖。在项目根目录运行 `python3 server.py`，访问 [本机平台](http://127.0.0.1:8765/)。端口已占用时可用 `python3 server.py --port 8767`。更换服务端代码后需要重新启动服务。
 
-当前数据层涵盖中英文描述、机型、负责人、阶段、模型、策略开关、成功率、平均完成时间、jerk 相对指标及视频索引。原表未填写的数值以 null 表示。视频保留文件名与飞书记录链接，播放沿用飞书原权限。
+## 发布任务与上传资料
 
-## 别人怎么使用
+| 分类 | 可选资料 | 存储类型 |
+|---|---|---|
+| VLA | 模型权重、原始数采数据、真机推理数据、人工接入数据 | `weights`、`raw`、`inference`、`intervention` |
+| Code Policy | 任务数据、生成的代码 | `policy_data`、`generated_code` |
+| Code Skill | 使用的 Skill、工具包 | `skill`、`toolkit` |
 
-需要 Python 3（macOS、Linux 自带；Windows 从 python.org 安装），不需要其他依赖。
+1. 在「发布任务」填写名称，选择 VLA Demo、Code Policy 或 Code Skill，描述选填。点击「发布任务」即完成创建，无需上传文件或填写指标。无视频的新任务也会出现在所属分类和「任务目录」。稍后可打开详情补充对应分类的视频、指标或资料。历史任务保留原分类。
+2. 在「上传任务资料」选择分类和文件类型。切换任务或分类会清空待上传的文件选择。已上传的文件不受影响。策略代码、Skill 和工具包只作为文件存储，平台不会执行它们。
+3. 确认目标服务器，点击「测试连接」。默认只有本机存储。
+4. 选择一个或多个文件，或选择整个文件夹。核对任务和资料类型后保存。各类资料可独立上传，无需先上传视频。文件夹保留相对路径，不记录空目录，忽略 .DS_Store。请核对目录内容，避免误传凭据或个人文件。
+5. 展开上传记录查看批次、存储目录、文件路径和 SHA-256。每次选择新文件都会生成新批次。失败后可在当前页面重试剩余文件，中断的单个文件会从头传输。
 
-```sh
-git clone https://github.com/lihangmin1/demo-metrics-platform.git
-cd demo-metrics-platform
-git checkout feature/demo-metrics
-python3 server.py
-```
+单个资料文件最多 256 GiB。服务器按 1 MiB 分块读写，目录结构为 `<任务ID>/<类别>/<批次UUID>/<相对文件名>`。默认本机文件目录为 `.vla/files/`，可以在启动前设置 `VLA_DATA_DIR` 将 .vla 整体换到独立数据盘。文件系统需支持硬链接。上传记录单独存在该目录下的 `uploads.sqlite3`，每个任务的各个分类独立显示最近 100 个文件，类型计数覆盖该任务的全部记录。请同时备份目录和索引。远程文件保存在目标机器，本机只登记上传记录。平台不会自动上传本机历史资料。
 
-浏览器打开 <http://127.0.0.1:8765/>。视频和数据都在仓库里，克隆下来即可浏览、播放、上传。
+## 接入远程存储
 
-- 仓库是私有的，先让仓库管理员把你加为协作者。
-- 上传视频或新建任务后，数据只在自己电脑上。要让大家看到，运行 `git add -A && git commit -m "新增 Demo" && git push`；别人 `git pull` 后就能看到。
-- 同一时间多人上传再推送可能冲突，`data/updates.json` 和 `data/custom-demos.json` 是 JSON，冲突时手动合并。
-- 想让局域网同事直接访问你的电脑：`python3 server.py --host 0.0.0.0`，对方打开 `http://你的IP:8765/`（只能浏览，上传仍需在运行服务的电脑上操作）。
+三类资料共用同一套服务器配置。已部署旧接收端的机器需要更新并重新启动 vla.py 才能接收新增类型。旧版 VLA 文件路径和索引保持不变。接收端只提供连接测试和文件写入。支持以下两种部署方式。
 
-## 更新数据
+- 将 `vla.py` 放到存储服务器，设置环境变量 `VLA_RECEIVER_TOKEN` 为独立的高强度随机令牌，运行 `python3 vla.py --directory /data/vla --port 8788`。服务仅监听服务器本机。使用 HTTPS 反向代理将 /vla/ 映射到 http://127.0.0.1:8788/ 并去掉 /vla 前缀，按文件大小配置请求上限、流式转发和超时。
+- 也可以通过 SSH 隧道访问同一接收端。在平台机器运行 `ssh -N -L 127.0.0.1:8789:127.0.0.1:8788 user@storage-host`，目标地址填 `http://127.0.0.1:8789`。
 
-在已登录飞书 CLI 的环境，从仓库根目录运行：
+在平台机器复制 `vla-servers.example.json` 为 `vla-servers.json`。为每台服务器填写唯一且稳定的 id、显示名称 label、实际 url 和令牌环境变量名 tokenEnv。示例中的 `VLA_LAB_TOKEN` 需要在启动 server.py 的环境里设置，值和对应接收端一致。令牌不要写进配置文件或提交到仓库。重新打开资料页后可以从下拉菜单选择目标并测试连接。普通 HTTP 仅支持回环地址。
 
-```sh
-lark-cli base +record-list --base-token ZTbmb3NHxaKET5sqQamcRG09nNc --table-id tblroGjlogbfG4ff --format ndjson --output ./demo-source.ndjson --overwrite --as user
-python3 scripts/export.py demo-source.ndjson data/demos.json
-```
+自有服务可按同样的接口实现。请求使用 Bearer 令牌。GET /health 返回 200 和 `{"service":"vla-storage-v1"}`。PUT /files 的查询参数为 id、type、batch、name，请求体为原始文件，必须包含 Content-Length。成功后返回 201 和 JSON 字段 service、sha256、size。平台验证接收端回执后登记记录。重复传输同一批次同一路径且内容一致的文件可安全重试，内容不同返回 409。
 
-导出后核对 CLI 的 has_more 为 false，再提交更新后的 data/demos.json。按记录 ID 识别任务，避免合并同名实验。
+## 视频、指标和协作
 
-## 上传视频与录入指标
+「视频与指标」支持 VLA、Code Policy、Code Skill 三类 MP4 或 WebM，单个最大 50 MiB。可分批上传并填写优化方法与成功率。汇总指标包括各类成功率、平均完成时间、相对示教的 Jerk RMS、P95 和绝对峰值。
 
-在仓库根目录运行 `python3 server.py`，打开 [本机录入页](http://127.0.0.1:8765/manage.html)，按任务名和记录 ID 选择 Demo。
+任务目录在 `data/demos.json`，新建任务在 `data/custom-demos.json`，指标与视频索引在 `data/updates.json`，视频在 `media/`。可通过 Git 同步这些文件，三类任务资料、上传记录和服务器配置均已单独忽略。批量导入本地视频可使用 `python3 scripts/sync_videos.py 目录`，目录内按 `<任务ID>/<demo 或 codePolicy 或 codeSkill>/<文件名>` 放置视频，导入时请暂停其他编辑操作。
 
-- 视频分 VLA 和 Code Policy 两类，可勾选优化方式（VLA：Finetune、改良 RTC、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy：Harness、RL 后训练、RL 控制丝滑提速）并填写该批视频的成功率。支持每个文件最大 50 MiB 的 MP4 和 WebM。首页左侧按类别和优化条件筛选，点击即在页面内播放。
-- 指标可单独更新，包括成功率（%）、平均完成时间（秒），以及 jerk RMS、P95 和绝对峰值。三项 jerk 分别填写相对示教对应中位数的百分比，100 表示与示教相同。
-- 保存会写入本机仓库的 `data/updates.json`，新视频写入 `media/`。回到目录并刷新即可查看。重新导出飞书数据后，页面仍会优先显示按记录 ID 保存的录入值。
-- 如需与仓库协作者同步，提交并推送 `data/updates.json` 以及本次新增的媒体文件。录入操作不会回写飞书。
+默认只有本机可访问。使用 `python3 server.py --host 0.0.0.0` 可在可信局域网内浏览，上传和资料管理须在服务所在电脑通过 127.0.0.1 或 localhost 操作。请勿将编辑服务直接暴露到公网。
 
-## 飞书原视频同步到本机
+## 本机接口
 
-飞书表格里的 demo 视频和 code policy demo 视频附件可一键下载到 `media/` 并登记到 `data/updates.json`（已下载的会跳过），按飞书勾选的方法自动归入对应优化条件：
-
-```sh
-python3 scripts/sync_videos.py demo-source.ndjson
-```
-
-## 后续新增 Demo 与视频
-
-在本机录入页选择「新建 Demo」，填写名称后点「创建并选中」。同一类别可多选视频并分批追加，每个文件最大 50 MiB。新任务目录保存在 `data/custom-demos.json`；同步到其他机器时，一并提交该文件、`data/updates.json` 和新增的 `media/` 文件。
-
-脚本可复用下列本机接口。先运行 `python3 server.py`，请求中的 `Origin` 须与本机服务地址一致。端口变更时同步修改地址。
+先运行 `python3 server.py`，请求中的 `Origin` 须与本机服务地址一致。端口变更时同步修改地址。
 
 ```sh
 base=http://127.0.0.1:8765
 curl --fail -H "Origin: $base" -H 'Content-Type: application/json' \
-  -d '{"name":"抓取方块","descriptionZh":"改变方块初始位置"}' "$base/api/demos"
+  -d '{"name":"抓取方块","category":"vla","descriptionZh":"改变方块初始位置"}' "$base/api/demos"
 # 把响应中的 id 填在下行
 id='返回的 Demo ID'
 curl --fail -H "Origin: $base" --data-binary @clip.mp4 \
@@ -68,4 +53,6 @@ curl --fail -H "Origin: $base" -H 'Content-Type: application/json' \
   -d '{"successPct":75,"completionSeconds":14.3}' "$base/api/metrics?id=$id"
 ```
 
-自动化创建时可传入稳定的 UUID 字段 `requestId`。同一请求重试返回同一记录；在同一 Demo、同一类别下重传相同文件会自动去重。指标请求只更新所传字段。
+创建任务时 `category` 取 `vla`、`codePolicy` 或 `codeSkill`。兼容旧接口，省略分类时可关联多类视频。自动化创建时可传入稳定的 UUID 字段 `requestId`。同一请求重试返回同一记录；在同一 Demo、同一类别下重传相同文件会自动去重。指标请求只更新所传字段。
+
+运行 `python3 -m unittest test_vla` 可在临时目录测试本机保存、独立接收端、重试与任务隔离。

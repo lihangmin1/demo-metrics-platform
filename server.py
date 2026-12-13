@@ -12,13 +12,19 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import vla
+
 ROOT = Path(__file__).resolve().parent
 LIMIT = 50 * 1024 * 1024
 UPDATE_LOCK = Lock()
 METRICS = {"successPct", "codePolicySuccessPct", "codeSkillSuccessPct", "completionSeconds", "rms", "p95", "peak"}
 # Video category -> optimization methods it may be tagged with. Mirrors CATEGORIES in integration.js.
-OPTS = {"demo": {"finetune", "rtc", "rl", "bspline", "smooth"}, "codePolicy": {"harness"},
+OPTS = {"demo": {"finetune", "rtc", "dagger", "rl", "bspline", "smooth"}, "codePolicy": {"harness"},
         "codeSkill": set()}
+
+
+VIDEO_KIND = {"vla": "demo", "codePolicy": "codePolicy", "codeSkill": "codeSkill"}
+SUCCESS_METRIC = {"vla": "successPct", "codePolicy": "codePolicySuccessPct", "codeSkill": "codeSkillSuccessPct"}
 
 
 class Editor(SimpleHTTPRequestHandler):
@@ -31,7 +37,7 @@ class Editor(SimpleHTTPRequestHandler):
 
     def allowed_read(self):
         path = urlsplit(self.path).path
-        return path in {"/", "/index.html", "/manage.html", "/integration.js",
+        return path in {"/", "/index.html", "/manage.html", "/integration.js", "/vla.js",
                         "/data/demos.json", "/data/custom-demos.json", "/data/updates.json"} or re.fullmatch(
             r"/media/[a-f0-9]{64}\.(mp4|webm)", path)
 
@@ -47,7 +53,9 @@ class Editor(SimpleHTTPRequestHandler):
             if not 0 < size <= 8192:
                 return self.send_error(413)
             values = json.loads(self.rfile.read(size))
-            if not isinstance(values, dict) or values.keys() - {"name", "descriptionZh", "requestId"}:
+            if not isinstance(values, dict) or values.keys() - {"name", "descriptionZh", "requestId", "category"}:
+                raise ValueError
+            if "category" in values and values["category"] not in VIDEO_KIND:
                 raise ValueError
             name = values["name"].strip()
             description = values.get("descriptionZh", "").strip()
@@ -57,6 +65,8 @@ class Editor(SimpleHTTPRequestHandler):
         except (ValueError, AttributeError, TypeError, KeyError, UnicodeError):
             return self.send_error(400, "Invalid demo input")
         record = {"id": "local-" + str(uid), "name": name, "descriptionZh": description}
+        if "category" in values:
+            record["category"] = values["category"]
         path = ROOT / "data/custom-demos.json"
         with UPDATE_LOCK:
             records = json.loads(path.read_text())
@@ -84,8 +94,22 @@ class Editor(SimpleHTTPRequestHandler):
         demo = query.get("id", [""])[0]
         records = json.loads((ROOT / "data/demos.json").read_text())["demos"]
         records += json.loads((ROOT / "data/custom-demos.json").read_text())
-        if demo not in {r["id"] for r in records}:
+        task = next((r for r in records if r["id"] == demo), None)
+        if not task:
             return self.send_error(404, "Unknown demo ID")
+        # Older tasks may have multiple video categories. Only explicitly classified tasks are fixed.
+        category = task.get("category")
+        if category:
+            if route.path.startswith("/api/assets/") and query.get("category", [""])[0] != category:
+                return self.send_error(400, "Task category mismatch")
+            if route.path.startswith("/api/vla/") and category != "vla":
+                return self.send_error(400, "Task category mismatch")
+            if route.path == "/api/video" and query.get("kind", [""])[0] != VIDEO_KIND[category]:
+                return self.send_error(400, "Task category mismatch")
+        if route.path.startswith("/api/assets/"):
+            return vla.handle(self, route.path[len("/api/assets/"):], query, demo, query.get("category", [""])[0])
+        if route.path.startswith("/api/vla/"):
+            return vla.handle(self, route.path[len("/api/vla/"):], query, demo, "vla")
         if route.path not in {"/api/video", "/api/metrics"}:
             return self.send_error(404)
         try:
@@ -103,6 +127,8 @@ class Editor(SimpleHTTPRequestHandler):
                     values = json.loads(body)
                     if not isinstance(values, dict) or not values or values.keys() - METRICS:
                         raise ValueError("Unknown or empty metrics")
+                    if category and any(k in SUCCESS_METRIC.values() and k != SUCCESS_METRIC[category] for k in values):
+                        raise ValueError("Wrong category for success rate")
                     for key, val in values.items():
                         if type(val) not in (float, int) or not 0 <= val < math.inf or (key.lower().endswith("successpct") and val > 100):
                             raise ValueError("Metric is outside its range")

@@ -90,12 +90,22 @@
   .method pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
   .method code { font: 12px ui-monospace, Menlo, monospace; }
   .method h4 { margin: 16px 0 4px; }
+  #sop-dagger .interventions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 12px 0; }
+  #sop-dagger .interventions section { background: var(--bg); border-radius: 10px; padding: 14px 16px; }
+  #sop-dagger .interventions b { color: var(--green); }
+  #sop-dagger fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 18px 0 12px; padding: 10px 16px 14px; }
+  #sop-dagger legend { font-weight: 650; padding: 0 6px; }
+  #sop-dagger label { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; cursor: pointer; }
+  #sop-dagger input { flex: none; accent-color: var(--green); }
+  #sop-dagger .check-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
   .method:target { background: var(--mint); }
   dialog { width: min(1000px, 96vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 14px; padding: 0; color: var(--ink); }
   dialog::backdrop { background: #10271ecc; backdrop-filter: blur(3px); }
   .dlg-head { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 18px 24px 12px; border-bottom: 1px solid var(--line); }
   .dlg-head h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
   .dlg-body { padding: 16px 24px 24px; }
+  .video-categories { margin-bottom: 14px; }
+  .video-categories label { font-size: 14px; font-weight: 600; padding: 7px; }
   .stage-player video { width: 100%; max-height: 62vh; background: #14232a; border-radius: 10px; display: block; }
   .now { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 0 4px; }
   .now .big { font-size: 26px; font-weight: 800; }
@@ -147,8 +157,9 @@
     </div>
     <div class="side-group">
       <p class="eyebrow">上传</p>
-      <a class="nav" href="manage.html#create">＋ 发布任务</a>
+      <a class="nav" id="newTask" href="manage.html#create">＋ 发布任务</a>
       <a class="nav" href="manage.html">＋ 上传视频与指标</a>
+      <a class="nav" id="assetNav" href="manage.html#vla">＋ 上传任务资料</a>
       <button type="button" class="nav" data-view="guide">上传说明与要求</button>
     </div>
     <div class="side-group">
@@ -161,6 +172,7 @@
     <p class="eyebrow" id="viewEyebrow"></p>
     <h1 id="viewTitle">加载中…</h1>
     <p class="sub" id="viewSub"></p>
+    <div class="tags" id="methods" style="margin-top:10px;align-items:center;font-size:13px"></div>
     <div class="toolbar" id="toolbar">
       <label>搜索任务名称或描述<input id="q" type="search" placeholder="如：三明治、insert"></label>
       <label>机器<select id="machine"><option value="">全部机器</option></select></label>
@@ -180,9 +192,9 @@
         <ul>
           <li><b>本机服务</b>：在仓库根目录运行 <code>python3 server.py</code>，用 <code>http://127.0.0.1:8765/</code> 打开平台；用其他方式打开时无法上传。</li>
           <li><b>视频文件</b>：MP4 或 WebM，单个不超过 50 MiB，可一次选多个。</li>
-          <li><b>所属任务</b>：已有任务直接搜索选择；没有的先点左侧「＋ 发布任务」，填写任务名称和描述。</li>
+          <li><b>所属任务</b>：已有任务可直接搜索。新任务填写名称并选择所属分类，描述选填。发布后立即出现在该分类和任务目录，视频和资料可稍后补充。</li>
           <li><b>类别</b>：VLA、Code Policy 或 Code Skill。</li>
-          <li><b>优化方式</b>：VLA 可选 Finetune、改良 RTC、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy 可选 Harness（CaP/RUA）。都不选即为未优化版本。</li>
+          <li><b>优化方式</b>：VLA 可选 Finetune、改良 RTC、DAgger、RL 后训练、B-Spline Policy、RL 控制丝滑提速；Code Policy 可选 Harness（CaP/RUA）。都不选即为未优化版本。</li>
           <li><b>成功率</b>（可选）：这批视频对应实验的成功率，0–100。</li>
         </ul>
       </div>
@@ -191,7 +203,14 @@
         <ol>
           <li>点击左侧「＋ 上传视频与指标」。</li>
           <li>第 1 步搜索并选择任务，或新建任务。</li>
-          <li>第 2 步选类别、勾选优化方式、填成功率，拖入或选择视频，点「上传视频」。</li>
+          <li>打开「上传任务资料」，选择对应的分类、文件类型和目标服务器。可上传多个文件或整个文件夹，无需先上传视频。
+            <ul>
+              <li><b>VLA</b> 可上传模型权重、原始数采数据、真机推理数据和人工接入数据。</li>
+              <li><b>Code Policy</b> 分别上传任务数据和生成的代码。</li>
+              <li><b>Code Skill</b> 分别上传使用的 Skill 和工具包。</li>
+            </ul>
+          </li>
+          <li>上传视频时，在第 2 步选类别、勾选优化方式、填成功率，拖入或选择视频，点「上传视频」。</li>
           <li>需要时在第 3 步更新任务汇总指标：VLA / Code Policy 成功率、平均完成时间、Jerk RMS / P95 / 峰值。</li>
           <li>回到平台，在左侧对应类别下用优化条件筛选即可看到。</li>
         </ol>
@@ -201,7 +220,8 @@
         <ul>
           <li>视频保存到仓库 <code>media/</code>，按内容哈希命名；同一文件重复上传不会多占空间。</li>
           <li>类别、优化方式、成功率写入 <code>data/updates.json</code>，新建的任务写入 <code>data/custom-demos.json</code>。</li>
-                    <li>需要同事也能看到时，提交并推送上述文件。</li>
+          <li>需要同事也能看到时，提交并推送上述视频和指标文件。</li>
+          <li>任务资料默认保存在本机，也可选择已配置的服务器。上传的文件不随项目代码提交。</li>
         </ul>
       </div>
     </section>
@@ -264,14 +284,49 @@ bash scripts/pi05_rtc serve \
     <p>固定任务、参考摆放、回合数和结束条件，分别运行原版与修改后 RTC。每轮在工作台核对 checkpoint 和模式，结束后回放并标记成败，保存评分后下载整轮包。记录成功数／尝试数，统一完成时间的起止条件；工作台的动作执行时长与整轮 wall_time_seconds 分列。</p>
     <p>从 inference.jsonl 取模型输出，从 execution.jsonl 核对执行记录，关联关节记录核对实际下发和反馈。按时间戳对齐，用同类下发指令分别计算块边界和整段 jerk。历史表中块边界 jerk RMS 从 390.08 降到 64.76（−83.40%），整段从 175.20 降到 110.93（−36.68%）。</p>
   </details>
-<details id="sop-dagger" class="method"><summary>DAgger · 部署后接管与纠偏数据采集</summary>
-    <p>先让现有策略自主运行，记录它在哪个摆放位置、哪个子任务第一次出错。用这些失效状态采集人工纠正轨迹，供下一轮模仿学习使用。</p>
-    <ol>
-      <li>先按原布局重复测试，再改变物体位姿、放置区、背景或光照。逐点记录环境条件和现象，例如首次抓偏或仍朝旧位置放置。</li>
-      <li>每个失效点采两类有效轨迹，各 2～3 条。提前介入用于示范正确路径；初错即救要求在首次明显偏离时接管，从当前位置就近纠偏。完成当前子任务、确认夹持或放置稳定后交还模型。</li>
-      <li>静态场景稳定后再测动态追踪。目标仍在视野与工作区内时，观察模型能否自主重新对准。介入过晚、拉回起点重来、人工操作失误、严重遮挡或交还后失稳的轨迹，作废重采。</li>
-    </ol>
-    <p>平台复测建议：记录失效点、介入类型和接管区间，复测时分别统计自主成功率与人工接管率。人工协助完成的回合单独计数。</p>
+<details id="sop-dagger" class="method"><summary>DAgger · 真机接管与纠偏数据采集</summary>
+    <p>让模型先自主运行，找出容易失败的场景。针对每个失效点，分别示范正确路径和偏离后的恢复动作。静态场景稳定后，再采集目标移动时的追踪数据。</p>
+    <h4>1. 记录首次失效的位置和现象</h4>
+    <p>先按训练时的布局重复测试，再分别改变物体的位置、朝向、放置区、背景或光照。记下首次偏离时的环境、子任务和模型动作。例如夹爪偏向方块右侧，或放置区移动后仍向旧位置放下物体。</p>
+    <h4>2. 每个失效点采集两类有效轨迹</h4>
+    <p>以抓方块为例。模型在 A 点能抓稳，在 B、C 两点经常抓偏。B、C 各自都要采齐以下两类，每个点共 4～6 条。</p>
+    <div class="interventions">
+      <section>
+        <b>提前介入 · 2～3 条</b>
+        <p>示范从新位置抓取的正确路径。机械臂刚开始接近方块、还没出现明显偏差时接管，平稳对准并抓起方块。</p>
+      </section>
+      <section>
+        <b>初错即救 · 2～3 条</b>
+        <p>示范如何从偏移状态恢复。夹爪第一次明显偏向一侧时立即接管，从当前位置就近调整并抓起。不要等到反复空抓，也不要拉回起点重来。</p>
+      </section>
+    </div>
+    <h4>3. 完成当前子任务后交还模型</h4>
+    <p>抓取时，等物体夹稳、稍离桌面且不再晃动。放置时，等物体放稳、夹爪松开。状态稳定后及时恢复自主推理。后续子任务若再次出错，可以再次接管，分别记录各段起止时间。</p>
+    <h4>4. 进阶采集动态追踪</h4>
+    <p>静态抓取稳定后再测试。建议两人分工，一人负责移动目标，一人观察并准备接管。在夹爪接近但尚未接触目标时，用细长工具将目标轻移到附近并及时撤出画面。目标应保持在相机视野和工作区内。工具不得碰到运动中的机械臂，夹爪接触目标后不要再拨动。</p>
+    <p>模型能自主重新对准时，让它继续完成。若模型仍抓向原处、停滞或明显追偏，立即从当前位置接管，对准新位置，抓稳后交还。</p>
+    <h4>5. 检查整条轨迹</h4>
+    <p>出现以下任一情况，将该回合标为无效并重采，排除在训练集之外。</p>
+    <ul>
+      <li>接管太晚，已录入重复空抓、持续卡住或撞击桌面的动作。</li>
+      <li>纠偏或追踪时大幅退回初始位置再重新抓取。</li>
+      <li>人工接管时碰倒物体、明显手抖、反复折返或长时间停顿。</li>
+      <li>动态测试时工具或手遮挡画面过久，或目标被拨翻。</li>
+      <li>交还时状态不稳，物体掉落且无法自然恢复。</li>
+    </ul>
+    <form id="daggerChecklist">
+      <fieldset>
+        <legend>单点位采集自检</legend>
+        <label><input type="checkbox">已记录失效位置、环境条件和首次失败现象。</label>
+        <label><input type="checkbox">本点位已采齐 2～3 条有效的提前介入轨迹。</label>
+        <label><input type="checkbox">本点位已采齐 2～3 条有效的初错即救轨迹。</label>
+        <label><input type="checkbox">每次交还前，当前子任务均已完成且状态稳定。</label>
+        <label><input type="checkbox">已复查整条轨迹，剔除无效回合并补采。</label>
+        <div class="check-footer"><button type="reset" class="link-btn">清空并检查下一点位</button><span class="meta">勾选仅用于本页自检，不写入测评记录。</span></div>
+      </fieldset>
+    </form>
+    <p>在对应 Demo 下，将自主运行记录归入「真机推理数据」，将人工接管轨迹及其标注归入「人工接入数据」。复测时分开统计自主成功和人工协助完成的回合。</p>
+    <p><a href="manage.html?type=intervention#vla">选择任务并上传人工接入数据 →</a></p>
   </details>
 <details id="sop-rl" class="method"><summary>RL 后训练（以 RECAP 为例）</summary>
     <p>SFT 策略已可运行，已有成功、失败和人工接管轨迹。</p>
@@ -288,6 +343,373 @@ bash scripts/pi05_rtc serve \
       <li>以代码策略为例，对照示教划分观察、定位、抓取、放置及结束条件；逐段回放检查状态切换与恢复分支，记录策略版本。采用 RUA 时补录对应实现的入口和配置。</li>
       <li>在同一批场景比较原策略与新版的自主成功率、完成时间、各阶段失败次数和人工接管次数，关联运行视频。</li>
     </ol>
+    <h4>配套文档（点击展开全文）</h4>
+    <details><summary>第一步 · 从示教生成像素 Code Policy 的提示词（pixel_code_policy_prompt.md）</summary>
+<pre style="white-space:pre-wrap"><code># Robust Task-Aware Pixel Policy from Demonstrations
+
+Build a robust, executable robot policy from the supplied demonstrations. Use a lightweight **TAMP-inspired structure** to organize reusable skills, verify meaningful outcomes, and support replanning when necessary.
+
+**The primary objective is reliable task completion across diverse manipulation tasks.** Autonomously discover task goals, robust visual features, motion constraints, and suitable controllers from demonstration evidence.
+
+The final policy must be interpretable, non-neural Python code, without pretrained perception models, neural policies, or manually provided task solutions.
+
+Prioritize **robust feature discovery, accurate complete motions, and stable execution** over architectural complexity.
+
+## Inputs &amp; Objective
+
+- **Demonstrations:** `&lt;path-to-demonstrations&gt;`
+- **Interface:** See the accompanying technical interface.
+- **Output:** `&lt;output-directory&gt;`
+
+Read the complete specified dataset using `pixel_policy.demonstrations.iter_episodes(demonstrations_path)`. Verify and record its episode count and identifiers. Do not silently substitute or subsample demonstrations.
+
+At every policy decision, predict the next 16 RAW16 robot actions:
+
+`policy(current_rgb, measured_robot_state) -&gt; actions [16, 16]`
+
+The policy maintains its history internally from earlier observations and issued commands; it is not supplied by the environment.
+
+Each action contains xyz position, unit wxyz quaternion, and gripper command for both robot arms. Preserve the existing execution and observation cadence.
+
+**Information boundary:** While writing and fitting the policy, use only the specified demonstrations and generic interface/adapter code. Do not inspect existing task policies, simulator task/expert implementations, privileged task metadata, task descriptions, or previous rollout results. Rollout evaluation requires separate authorization and a frozen candidate.
+
+## 1. Understand the Task &amp; Discover Skills
+
+Analyze the demonstrations to infer:
+
+- **Task goals:** Relevant entities, identities, positions, orientations, spatial relationships, and desired outcomes.
+- **Execution constraints:** Grasp consistency, contact geometry, motion ordering, bimanual coordination, and relationships to preserve.
+- **Avoidance constraints:** Undesirable contacts or object movements.
+- **Subskills:** Preconditions, subgoals, expected effects, completion evidence, and dependencies.
+- **Precision-critical intervals:** Motions where small position, orientation, contact, or gripper-timing errors may affect success.
+
+Express important goals and constraints as measurable geometric or state-based relationships when supported by the data. Distinguish necessary requirements from incidental patterns and uncertain hypotheses.
+
+**Use task understanding to guide feature selection, action fitting, and trajectory accuracy**, rather than turning approximate constraints into strict runtime gates.
+
+Segment and align corresponding skills across demonstrations using RGB, robot states, actions, and interaction events. Preserve variable durations and distinct motion modes. Do not assume fixed objects, skill counts, arm roles, or task-specific primitives.
+
+Before fitting, audit observation/action alignment, coordinate frames, units, quaternion ordering, gripper semantics, and recorded-command versus measured-pose meanings.
+
+## 2. Discover, Compare &amp; Validate Robust Visual Features
+
+**Robust feature discovery is a primary requirement, not an implementation detail.**
+
+Autonomously identify explicit, interpretable features that reliably support the task's actual decisions: object identification, correspondence, target selection, geometric control, interaction monitoring, and outcome verification.
+
+Explore appropriate classical vision and numerical methods, for example:
+
+- **Appearance:** HSV/Lab, color distributions, template matching, normalized descriptors, shape descriptors.
+- **Geometry:** Contours, edges, PCA, corners, keypoints, dimensions, orientation, relative positions.
+- **Correspondence:** SIFT/ORB, local matching, affine/homography transforms, RANSAC, fitted cross-view mappings.
+- **Temporal reasoning:** Optical flow, tracking, motion consistency, historical geometry.
+- **Visual-to-robot geometry:** Relative pose estimation, coordinate transformations, calibration, fitted geometric mappings.
+
+These are suggestions, not mandatory algorithms. Select or combine methods based on the specific demonstrations rather than applying the same feature extractor to every task.
+
+### Cross-Demonstration Feature Reliability
+
+**Do not accept a feature merely because it works on a few selected images.**
+
+Systematically compare its behavior across multiple demonstrations and the relevant skill phases. Validate:
+
+- **Detection stability:** Does it reliably identify the intended feature across demonstrated configurations, viewpoints, appearances, and occlusions?
+- **Semantic correctness:** Does it distinguish the correct object, target, or correspondence rather than merely detecting something visually similar?
+- **Geometric accuracy:** Are the measured positions, orientations, and relationships sufficiently precise for the actions that depend on them?
+- **Temporal consistency:** Does the feature behave consistently across observations and interactions, accounting for camera and robot motion?
+- **Confidence reliability:** Can the policy recognize ambiguous, incorrect, or missing detections rather than confidently accepting them?
+
+Evaluate features according to the **decisions and actions they support**, not just detection availability. Compare alternatives using held-out demonstrations and relevant intermediate frames.
+
+Prefer a smaller set of reliable, discriminative features over a larger set of weak or unstable measurements. If a feature is unreliable, improve or replace its representation before compensating with arbitrary control heuristics.
+
+### Camera Usage &amp; Causal Feature Memory
+
+Use only camera streams available in both the demonstrations and runtime interface.
+
+Head cameras may provide global geometry. Wrist cameras may assist with local alignment, grasp/contact states, and interaction verification. Account for wrist-camera motion when interpreting visual changes. Wrist-based action correction is optional and must be supported by evidence.
+
+Maintain a compact shared **causal Feature State** containing current features, reliable historical geometry, measured robot state, and execution history.
+
+**Feature updates must be confidence-aware and geometrically consistent:**
+
+- Update estimates using new observations only when their identity, geometry, and reliability are sufficiently supported.
+- Preserve previously reliable estimates through temporary occlusion or ambiguous observations.
+- Correct or invalidate old estimates when stronger evidence contradicts them or interactions may have changed their validity.
+- Track source, observation age, confidence, and validity where relevant; never represent stale geometry as a fresh detection.
+- Avoid large or inconsistent motion corrections caused by uncertain feature updates.
+
+Confidence and update rules should be calibrated against demonstration evidence rather than arbitrary image scores. Do not permanently freeze historical estimates when reliable new observations become available.
+
+Use the same feature extraction and update logic during fitting and deployment, respecting the actual observation cadence. Never use future observations to construct earlier Feature States.
+
+## 3. Learn Accurate, Stable &amp; Reusable Skill Controllers
+
+For each skill, choose an appropriate action-generation method based on the demonstrations:
+
+- Retrieval and geometric adaptation.
+- Regression to actions or motion parameters.
+- Parameterized trajectories or movement primitives.
+- Visual servoing or feedback control.
+- Hybrid approaches.
+
+**Do not force a particular method.** Prefer simple, stable, interpretable controllers supported by cross-demonstration validation.
+
+Fit each skill using its own **causal entry Feature State** and aligned action segment. Reliable earlier observations may contribute through memory, but later skills must not be fitted solely from episode-initial features.
+
+Generate accurate complete trajectories while preserving:
+
+- Position and orientation throughout motion, especially precision-critical intervals.
+- Object-relative geometry, grasp offsets, contact relationships, and motion direction.
+- Arm roles, bimanual coordination, motion phases, and gripper timing.
+- Execution/avoidance constraints and cross-skill physical consistency.
+
+When an object remains grasped across skills, maintain its object-to-gripper relationship. Switching references or controllers must preserve compatible interaction geometry.
+
+**Validate complete trajectories on held-out demonstrations, not just endpoints.** Check intermediate position/orientation errors, interaction geometry, numerical conditioning, extrapolation, and demonstrated motion support.
+
+Finite outputs, smooth trajectories, and accurate endpoints alone do not establish a reliable controller. Prefer improving geometry and action fitting over masking errors with loose completion thresholds or arbitrary clipping.
+
+### Stable Skill Execution
+
+**Prioritize reliable skill-entry planning and consistent execution over frequent online corrections.**
+
+Each skill should normally:
+
+1. Initialize from the current reliable Feature State and measured robot state.
+2. Generate a complete, accurate motion trajectory.
+3. Execute consistently while preserving completed progress.
+4. Verify meaningful outcomes near appropriate skill boundaries.
+
+**A planned motion segment may execute without visual correction at every action.**
+
+Use measured robot state and actual issued-command history to estimate execution progress and maintain trajectory continuity. Do not confuse issued actions with measured attainment.
+
+Do not repeatedly regenerate trajectories because of minor tracking deviations or unreliable visual changes.
+
+Adjust remaining motion only when new evidence is sufficiently reliable, task-relevant, and the correction is supported by the demonstrated behavior. Continuous feedback is allowed when clearly beneficial and validated.
+
+Distinguish continuing unfinished motion from restarting a skill. Restart only when the current state supports a valid new invocation; do not automatically reset progress because of execution error.
+
+## 4. Reliable Execution &amp; Lightweight TAMP
+
+Use TAMP primarily for **skill composition, task-aware verification, and occasional supported replanning**.
+
+At each policy decision:
+
+1. Update relevant Feature State using current observations and measured robot state.
+2. Maintain the active skill and estimate its execution progress.
+3. Generate the next 16 actions from the planned motion, applying only justified corrections.
+4. At meaningful skill boundaries, verify expected effects and select the next applicable skill.
+5. Reconsider the plan earlier only when reliable evidence indicates significant failure, invalid applicability, or a safety concern.
+
+### Task-Aware Verification
+
+Distinguish **trajectory progress, measured robot attainment, and actual task effects**.
+
+Skill completion should reflect meaningful task outcomes, not merely elapsed time, gripper commands, or final wrist positions. A correct endpoint must not conceal a missed critical interaction.
+
+Use task-relevant geometric relationships, reliable visual evidence, measured robot state, and causal history to assess outcomes.
+
+**Avoid unnecessarily strict runtime gates.** Occlusion, noisy detections, or minor deviations should not interrupt supported nominal execution. Missing evidence remains `unknown`, not automatically failure or success.
+
+Use inferred task constraints primarily to improve motion and guide verification. Safety-critical constraints remain strict.
+
+### Skill Reuse &amp; Replanning
+
+Prefer completing the current skill before replanning. When necessary, select a supported retry, earlier skill, or next skill according to current conditions and task progress.
+
+Every valid reinvocation must use updated Feature State and recomputed motion. Do not impose arbitrary skill-visit limits or permanent holds that block supported progress.
+
+Prevent unproductive repetition based on lack of progress, unsupported configurations, and documented execution budgets. Do not invent unsupported recovery behavior.
+
+A linear skill graph is acceptable when supported by the demonstrations. Learned conditions must genuinely influence transitions without unnecessary planning complexity.
+
+**TAMP must support reliable task completion, not repeatedly interrupt otherwise valid execution.**
+
+## 5. Implementation &amp; Offline Validation
+
+Follow the accompanying technical interface:
+
+```python
+def load_policy(bundle_dir): ...
+
+class Policy:
+    def reset(self): ...
+    def predict(self, observation, horizon=16): ...
+    def on_action_issued(self, action): ...
+    def get_debug_state(self): ...
+```
+
+Use authorized current RGB observations and measured robot state at each policy decision. Document any interface mismatch and make only necessary authorized generic changes.
+
+Return finite `[horizon,16]` RAW16 actions with valid xyz positions, unit wxyz quaternions, and gripper values in `[0,1]`.
+
+Record only actually issued commands, not unexecuted predictions. Preserve the existing adapter, low-level controller, and execution cadence. Reset episode-specific memory, features, skill progress, and cached plans.
+
+### Deliverables
+
+Save `policy.py`, reproducible `fit.py`, fitted parameters, learned task/skill structure, `manifest.json`, `fit_report.json`, and an English `README.md`.
+
+Document inferred goals and constraints, discovered features, cross-demonstration reliability, critical motion intervals, controller fitting, execution assumptions, and known limitations.
+
+### Required Offline Checks
+
+1. **Feature robustness:** Validate detection, identity matching, geometric accuracy, temporal stability, and confidence across held-out demonstrations.
+2. **Feature updates:** Test reliable updates, ambiguous detections, occlusion handling, historical estimate preservation, and correction/invalidation from contradictory evidence.
+3. **Motion accuracy:** Evaluate complete trajectories, precision-critical intervals, orientations, interaction geometry, gripper timing, and cross-skill consistency.
+4. **Controller stability:** Check numerical conditioning, extrapolation, demonstrated motion support, and sensitivity to relevant versus irrelevant feature changes.
+5. **Execution continuity:** Test partial execution and remaining-motion generation from recorded intermediate measured states, without assuming perfect tracking.
+6. **TAMP:** Verify task-effect checks, appropriate skill transitions, supported retries, and avoidance of unnecessary restarts or stopping.
+7. **Interface:** Validate RAW16 outputs, reset, issued-command history, partial chunks, and terminal behavior.
+
+Exclude held-out demonstrations from fitting and model selection, then refit final parameters on all supplied data. Distinguish ideal tracking from measured execution; unlabelled perturbations establish numerical stability, not successful physical recovery.
+
+Offline validation does not establish autonomous rollout success. Keep separately authorized rollout results outside the policy bundle.
+
+**Final requirement:** Deliver a complete, fitted, executable policy—not merely a task graph or design proposal.
+
+**Prioritize robust, cross-demonstration-validated visual features; accurate, stable skill trajectories; and confidence-aware geometric updates. Allow planned motion segments to execute consistently when appropriate, and use lightweight TAMP for meaningful transitions and supported replanning. The primary goal is reliable task completion, not architectural complexity.**</code></pre>
+    </details>
+    <details><summary>第二步 · YAM 双臂实机部署 Skill（SKILL.md）</summary>
+<pre style="white-space:pre-wrap"><code>---
+name: yam-real-deploy
+description: 把已拟合好的像素策略 bundle 部署到这台 YAM 双臂工作站（i2rt / RAW16）。覆盖硬件事实、30 Hz 控制管线、任意 bundle 的适配层、mock→MuJoCo→实机的分阶段安全流程，并附带可自测的通用部署脚本模板。用于"策略训练完了，怎么在真机上跑起来"这类任务；当用户提到 YAM、i2rt、real deploy、实机部署、policy bundle、RAW16、mock/sim/dry-run 时使用。
+---
+
+# YAM 实机部署
+
+目标：给定一个**已冻结**的策略 bundle（`load_policy(bundle_dir) -&gt; Policy`，接口
+`reset / predict(obs, horizon=16) / on_action_issued(action) / get_debug_state`），在 YAM 双臂上把它跑起来，
+并且**先在后端验证、再把实机步骤交给用户**。
+
+## 硬性规则（先读，再动手）
+
+1. **智能体只跑 mock 和 i2rt 仿真（`sim=True`）。** 任何连接真实机械臂或真实相机的命令——
+   `--real`、`--dry-run`、`frame_probe.py --camera`、`pyrealsense2`、CAN 工具——只能整理成**带绝对路径**的
+   命令交给用户执行，并说明看什么、何时按 Ctrl-C、日志在哪。等待用户把日志发回后再分析。
+2. **不改冻结策略。** 不编辑 bundle 内任何文件，不 monkey-patch，不向 bundle 写日志/`__pycache__`；
+   适配代码放在 bundle 外的独立文件里。运行前后用 sha256 对比。
+3. **不改公共接口。** `/home/rhos/code_policy/` 只读；`pixel_policy` 通过 `--pixel-policy` 引入。
+4. **安全层不关。** 工作空间盒、IK 残差、跳变保护、步长限制、`--i-have-estop` 都是默认项；
+   策略输出越界时表现为"保持上一条命令"，不是外推。
+5. **任务无关。** 不在代码、配置、命令里写具体物体名、任务步骤或任务阈值；场景摆放只引用 bundle
+   README 自己的 placement guidance。
+
+## 输入
+
+* bundle 绝对路径（只读）与其 README / `policy.py` / `manifest.json`；
+* 演示数据目录（或至少一个 mcap），用于推导起始姿态、工作空间、相机节奏；
+* 硬件事实已固化在 `references/hardware.md`（左 `can_yam_b`、右 `can_yam_a`、main D405 `218622271430`
+  640×480@30 BGR auto-exposure、30 Hz 控制、部署解释器
+  `/home/rhos/code_policy/.venv-deploy/bin/python`）。
+
+本 skill 目录：`/home/rhos/skill_realdeploy/yam-real-deploy`（下称 `&lt;SKILL&gt;`）。
+工作目录：`/home/rhos/skill_realdeploy/work/&lt;slug&gt;/`（下称 `&lt;WORK&gt;`，全部产物写这里）。
+
+## 流程
+
+### 0. 读 bundle，填适配表（10 分钟，不许跳过）
+
+```bash
+ls -R &lt;ABS_BUNDLE&gt; | head -50
+sed -n 1,80p &lt;ABS_BUNDLE&gt;/README.md
+grep -n "def load_policy\|def predict\|def on_action_issued\|decision_stride\|params\|finished" &lt;ABS_BUNDLE&gt;/policy.py
+cat &lt;ABS_BUNDLE&gt;/manifest.json 2&gt;/dev/null
+```
+
+对照 `references/adaptation.md` 的表逐项确认：入口、观测键、RGB/BGR、图像尺寸、状态格式、horizon、
+decision stride、reset、结束判断、调试字段、起始姿态、工作空间。
+
+### 1. 从演示数据推导部署配置
+
+```bash
+/home/rhos/code_policy/.venv-deploy/bin/python \
+  &lt;SKILL&gt;/scripts/derive_from_demos.py \
+  --demos &lt;ABS_DEMO_DIR&gt; --out &lt;WORK&gt;/deployment.json
+```
+
+输出 `deployment.json`：`/session` 里的硬件事实、起始姿态（每 episode 前 10 帧测量关节的中位数）、
+工作空间盒（演示命令 xyz ± 4 cm）、相机节奏、单步位移统计。要求 `home_in_workspace` 全部为 true。
+
+### 2. 写部署脚本与适配器（放 bundle 外）
+
+```bash
+cp &lt;SKILL&gt;/scripts/deploy_template.py &lt;WORK&gt;/deploy.py
+```
+
+先跑默认适配（RAW16 + `{"state":…, "rgb": {"main": BGR}}`）。bundle 不一致时，在 `&lt;WORK&gt;/adapter.py`
+里继承 `PolicyAdapter` 覆盖 `observation / decision_stride / finished / debug_line / home_joints`，
+用 `--adapter-file &lt;WORK&gt;/adapter.py` 接入（示例见 `references/adaptation.md`）。
+**不要改模板主循环。**
+
+### 3. mock（无机器人，智能体自己跑）
+
+```bash
+/home/rhos/code_policy/.venv-deploy/bin/python &lt;WORK&gt;/deploy.py \
+  --bundle &lt;ABS_BUNDLE&gt; --config &lt;WORK&gt;/deployment.json \
+  --mock --replay &lt;ABS_EPISODE.mcap&gt; --max-seconds 10 --log &lt;WORK&gt;/rollouts/s1_mock.json
+```
+
+通过：`ticks ≈ 30×秒数`、`sent_ticks == ticks`、`not_ok_ticks == 0`（或每个都能解释）、
+`ik_mm` 有限、`stride` 是 bundle 的真实值、策略状态在推进。不通过就改适配层，别改硬件层。
+
+### 4. i2rt 仿真（`sim=True`，智能体自己跑）
+
+```bash
+/home/rhos/code_policy/.venv-deploy/bin/python &lt;WORK&gt;/deploy.py \
+  --bundle &lt;ABS_BUNDLE&gt; --config &lt;WORK&gt;/deployment.json \
+  --sim --replay &lt;ABS_EPISODE.mcap&gt; --max-seconds 15 --log &lt;WORK&gt;/rollouts/s2_sim.json
+```
+
+通过：两臂连接、起始插值正常、`sent_ticks == ticks`、`lead ≈ 0`、`not_ok_ticks` 与 mock 同量级。
+注意 `SimRobot` 是瞬移，仿真只验证代码路径/IK/限位，不验证跟踪。
+
+模板自身的回归（可选但推荐，几秒钟）：
+
+```bash
+/home/rhos/code_policy/.venv-deploy/bin/python &lt;SKILL&gt;/scripts/selftest.py
+```
+
+### 5. 交接实机阶段（只能由用户执行）
+
+按 `references/safety-stages.md` 生成带绝对路径的命令，至少分三档：dry-run（只读）、speed 0.5、
+之后 0.75/1.0。每档附上：要观察的终端状态、Ctrl-C 行为（保持位置）、急停、退出时先托住双臂、
+日志绝对路径、跑完把日志路径发回。参数照参考实现（真机已验证）：`--speed 0.5 --max-jump 0.5 --max-lead 0.6 --lead-ticks 60`，
+`--max-joint-step` 默认不传（关闭）。仅在日志显示需要限速时才开，上限按本数据集 `max_step_rad` 定。
+
+### 6. 分析日志，逐档放行
+
+`not_ok_ticks/ticks &lt; 1%`、`lead` p50 &lt; 0.1 rad 且无持续超限、策略进度与状态一致、Ctrl-C 正常保持，
+才允许提速。任何一档失败都回到前一档，不要靠放宽盒子/阈值"跑通"。
+
+## 通过标准速查
+
+| 阶段 | 执行者 | 核心断言 |
+|---|---|---|
+| S0 静态 / 回放帧 | 智能体 | bundle 加载、predict 形状/有限值、颜色正确 |
+| S1 mock | 智能体 | 30 Hz、每 tick 下发、0 拒绝、stride 正确、progress 前进 |
+| S2 i2rt sim | 智能体 | 同上 + 起始姿态可达、lead≈0、无 SystemExit |
+| S3 实机 dry-run | 用户 | 相机/关节可读、有决策、`sent_ticks == 0`、`k == 0` |
+| S4 实机 0.5 | 用户 | 拒绝 &lt;1%、lead p50&lt;0.1、Ctrl-C 保持、日志完整 |
+| S5 实机 0.75→1.0 | 用户 | 同 S4，每次只改一个变量 |
+
+## 参考文件
+
+| 文件 | 内容 |
+|---|---|
+| `references/hardware.md` | CAN/相机/频率/i2rt 接口/夹爪/看门狗/RAW16/解释器/禁止事项 |
+| `references/pipeline.md` | 30 Hz 控制管线、插值语义、参数理由、日志字段、失败行为 |
+| `references/adaptation.md` | 任意 bundle 的适配表、适配器示例、常见不匹配、起始姿态/工作空间推导 |
+| `references/safety-stages.md` | 分阶段上机流程、通过标准、交接命令、检查清单、中止恢复 |
+| `references/lessons.md` | 参考实现与 14 次实机 rollout 的量化教训 |
+| `scripts/deploy_template.py` | 通用部署脚本模板（硬件层/安全层/主循环 + 唯一的 `PolicyAdapter` 适配点） |
+| `scripts/derive_from_demos.py` | 从 mcap 推导 `deployment.json` |
+| `scripts/frame_probe.py` | 存帧、检查曝光与通道均值（`--replay` 安全，`--camera` 仅用户） |
+| `scripts/selftest.py` | mock + sim + 安全拒绝的模板回归 |
+| `assets/test_bundles/{hold,jog,escape}` | 假 bundle：保持 / 小幅运动 / 越界，用于自测 |
+| `SELFTEST.md` | 模板在 mock / sim 下的自测记录与未覆盖项 |</code></pre>
+    </details>
   </details>
 <details id="sop-bspline" class="method"><summary>B-Spline Policy</summary>
     <p>用样条控制点表示策略输出的未来轨迹。</p>
@@ -356,8 +778,6 @@ bash scripts/pi05_rtc serve \
 <script src="integration.js"></script>
 <script>
 "use strict";
-const FLAGS = [["rtc", "加入 RTC（改良训练版本）"], ["finetune", "Finetune"], ["rl", "RL 后训练"],
-  ["harness", "Harness（CaP/RUA）"], ["bspline", "B-Spline Policy"], ["smooth", "RL 控制丝滑提速"]];
 const NONE = "未记录";
 const $ = (id) => document.getElementById(id);
 let demos = [];
@@ -386,7 +806,10 @@ function kv(pairs) {
   return dl;
 }
 const catOf = (key) => CATEGORIES.find((c) => c.key === key);
-const allItems = (cat) => demos.flatMap((d) => videoItems(d, cat));
+function categoryTasks(cat) {
+  return demos.map(d => [d, videoItems(d, cat)])
+    .filter(([d, items]) => items.length || d.category === cat.assets);
+}
 function optTags(item) {
   return el("div", "tags", ...(item.opts.length ? item.opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : item.cat.opts.length ? [el("span", "tag base", "未优化")] : []));
 }
@@ -425,8 +848,10 @@ function sortByRate(rows, get) {
 
 function renderNav() {
   $("catNav").replaceChildren(...CATEGORIES.flatMap((cat) => {
-    const items = allItems(cat);
-    const btn = el("button", "nav", cat.label + " Demo", el("span", "count", items.length));
+    const tasks = categoryTasks(cat);
+    const items = tasks.flatMap(([, list]) => list);
+    const btn = el("button", "nav", categoryLabel(cat), el("span", "count", tasks.length));
+    btn.title = tasks.length + " 个任务 · " + items.length + " 个视频";
     btn.type = "button"; btn.dataset.view = cat.key;
     if (view !== cat.key || !cat.opts.length) return [btn];
     const f = filters[cat.key];
@@ -446,6 +871,8 @@ function renderNav() {
       el("fieldset", "", el("legend", "", "优化方式（需同时满足）"), ...checks));
     return [btn, sub];
   }));
+  $("newTask").href = "manage.html?category=" + (catOf(view)?.assets || "vla") + "#create";
+  $("assetNav").href = "manage.html#" + (catOf(view)?.assets || "vla");
   $("taskCount").textContent = demos.length;
   for (const b of document.querySelectorAll(".nav")) {
     if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -453,7 +880,7 @@ function renderNav() {
 }
 
 const maxRate = (rates) => rates.filter(isNum).reduce((m, r) => (isNum(m) && m > r ? m : r), undefined);
-const machineStage = (d) => [...(d.machines || []), ...(d.stage || [])].join(" · ");
+const machineStage = (d, cat) => [...(d.machines || []), ...(cat.key === "demo" ? d.stage || [] : [])].join(" · ");
 
 // One compact row per Demo: name and summary only; videos and description open on click.
 function row(d, title, tagNodes, rateLabel, rate, count, onClick) {
@@ -469,23 +896,43 @@ function row(d, title, tagNodes, rateLabel, rate, count, onClick) {
 }
 
 function demoRow(d, items) {
+  if (!items.length) {
+    const cat = taskCategory(d);
+    return row(d, d.name, el("div", "tags", el("span", "tag stage", "待上传视频")),
+      "成功率", d.metrics?.[cat.metric], "0 个视频", () => openDemo(d, []));
+  }
   const opts = [...new Set(items.flatMap((i) => i.opts))];
+  const context = machineStage(d, items[0].cat);
   const tags = el("div", "tags",
     ...(opts.length ? opts.map((o) => el("span", "tag", OPT_LABELS[o] || o)) : items[0].cat.opts.length ? [el("span", "tag base", "未优化")] : []),
-    machineStage(d) ? el("span", "meta", machineStage(d)) : "");
-  return row(d, d.name || NONE, tags, "成功率", maxRate(items.map((i) => i.successPct)), `${items.length} 个视频`, () => openDemo(d, items[0]));
+    context ? el("span", "meta", context) : "");
+  return row(d, d.name || NONE, tags, "成功率", maxRate(items.map((i) => i.successPct)), `${items.length} 个视频`, () => openDemo(d, items));
 }
 
 function taskRow(d) {
-  const items = CATEGORIES.flatMap((c) => videoItems(d, c));
-  const tags = el("div", "tags", ...(d.stage || []).map((x) => el("span", "tag stage", x)), ...(d.machines || []).map((x) => el("span", "tag", x)));
-  return row(d, d.name || NONE, tags, "VLA 成功率", (d.metrics || {}).successPct, items.length ? `${items.length} 个视频` : "无视频", () => openDemo(d, items[0]));
+  const groups = CATEGORIES.map(c => videoItems(d, c)).filter(group => group.length);
+  const total = groups.reduce((sum, group) => sum + group.length, 0);
+  const assigned = taskCategory(d);
+  const tags = el("div", "tags",
+    !total && assigned ? el("span", "tag", categoryLabel(assigned)) : "",
+    ...groups.map(group => el("span", "tag", group[0].cat.label + " · " + group.length)),
+    ...(d.stage || []).map(x => el("span", "tag stage", x)),
+    ...(d.machines || []).map(x => el("span", "tag", x)));
+  const cat = assigned || CATEGORIES[0];
+  return row(d, d.name || NONE, tags, cat.label + " 成功率", d.metrics?.[cat.metric],
+    total ? `${total} 个视频` : "无视频", () => openDemo(d, groups[0] || [], groups));
 }
 
 function render() {
   const cat = catOf(view), isSop = view === "sop", isGuide = view === "guide", page = isSop || isGuide;
   $("toolbar").hidden = page; $("list").hidden = page; $("status").hidden = page; $("chips").hidden = page;
   $("sopView").hidden = !isSop; $("guideView").hidden = !isGuide;
+  // One button per optimization method of this category; the #sop- click handler opens its SOP.
+  const methods = cat ? cat.opts.map((o) => {
+    const a = el("a", "tag", OPT_LABELS[o] + " 流程 →"); a.href = "#sop-" + o;
+    a.style.cssText = "padding:5px 12px;font-size:13px;text-decoration:none"; return a;
+  }) : [];
+  $("methods").replaceChildren(...(methods.length ? ["各优化方式怎么做：", ...methods] : []));
   if (isGuide) {
     $("viewEyebrow").textContent = "Upload / 上传说明";
     $("viewTitle").textContent = "怎么上传 Demo";
@@ -497,17 +944,31 @@ function render() {
     $("viewTitle").textContent = "优化方法 SOP";
     $("viewSub").textContent = "训练、推理与控制优化的实验步骤；任务详情里的方法标签会跳到这里。";
     $("sop-library").open = true;
+    const one = method && document.getElementById(method);
+    for (const c of $("sop-library").children) c.hidden = !!one && c !== one;
+    if (one) {
+      one.open = true;
+      $("viewTitle").textContent = one.querySelector("summary").textContent;
+      $("viewSub").textContent = "这个优化方式的操作流程。";
+      const back = el("button", "link-btn", "← 返回" + (catOf(backView) ? " " + catOf(backView).label + " Demo" : ""));
+      back.type = "button"; back.onclick = () => setView(backView || CATEGORIES[0].key);
+      const all = el("button", "link-btn", "查看全部优化方法 SOP");
+      all.type = "button"; all.onclick = () => setView("sop");
+      $("methods").replaceChildren(back, all);
+    }
     return;
   }
   if (cat) {
     const f = filters[cat.key];
-    const all = allItems(cat);
-    const hits = all.filter((i) => matchesCommon(i.demo) && matchesOpt(i, f));
-    // Group matching videos by Demo, keeping first-seen order.
-    const groups = [...hits.reduce((m, i) => m.set(i.demo, [...(m.get(i.demo) || []), i]), new Map())];
-    const rows = sortByRate(groups, ([, items]) => maxRate(items.map((i) => i.successPct)));
-    $("viewEyebrow").textContent = "Video / " + cat.label;
-    $("viewTitle").textContent = cat.label + " Demo 视频";
+    const all = categoryTasks(cat);
+    const groups = all.filter(([d]) => matchesCommon(d))
+      .map(([d, items]) => [d, items.filter(i => matchesOpt(i, f))])
+      .filter(([, items]) => items.length || (f.status === "all" && !f.opts.size));
+    const rows = sortByRate(groups, ([d, items]) => items.length
+      ? maxRate(items.map(i => i.successPct)) : d.metrics?.[cat.metric]);
+    const videoCount = rows.reduce((n, [, items]) => n + items.length, 0);
+    $("viewEyebrow").textContent = "Demo / 任务";
+    $("viewTitle").textContent = categoryLabel(cat);
     $("viewSub").textContent = cat.opts.length ? "在左侧选择是否优化及优化方式；点击 Demo 查看视频与简介。" : "点击 Demo 查看视频与做法。";
     const chips = [f.status === "base" ? "未优化" : f.status === "opt" ? "已优化" : null, ...[...f.opts].map((o) => OPT_LABELS[o])].filter(Boolean);
     const clear = el("button", "link-btn", "清除");
@@ -515,14 +976,14 @@ function render() {
     $("chips").replaceChildren(...(chips.length ? ["筛选：", ...chips.map((c) => el("span", "chip", c)), clear] : []));
     $("list").replaceChildren(...rows.map(([d, items]) => demoRow(d, items)));
     $("status").className = "";
-    $("status").textContent = rows.length ? `${rows.length} 个 Demo · ${hits.length} 个视频（共 ${all.length} 个）` : "";
-    if (!rows.length) $("list").replaceChildren(el("li", "empty", all.length ? "没有符合条件的视频，请调整左侧优化条件或搜索。" : `还没有 ${cat.label} 视频，点击右上角上传。`));
+    $("status").textContent = rows.length ? `${rows.length} 个任务 · ${videoCount} 个视频（共 ${all.length} 个任务）` : "";
+    if (!rows.length) $("list").replaceChildren(el("li", "empty", all.length ? "没有符合条件的任务，请调整筛选或搜索。" : `还没有 ${cat.label} 任务，可在左侧发布任务。`));
     return;
   }
-  const rows = sortByRate(demos.filter(matchesCommon), (d) => (d.metrics || {}).successPct);
+  const rows = sortByRate(demos.filter(matchesCommon), d => d.metrics?.[(taskCategory(d) || CATEGORIES[0]).metric]);
   $("viewEyebrow").textContent = "Catalog / 任务目录";
   $("viewTitle").textContent = "全部任务";
-  $("viewSub").textContent = "按任务查看两类 Demo 的成功率与视频数，排序按 VLA 成功率。";
+  $("viewSub").textContent = "查看任务所属分类、成功率与视频数。未指定分类的历史任务按 VLA 成功率排序。";
   $("chips").replaceChildren();
   $("list").replaceChildren(...rows.map(taskRow));
   $("status").className = "";
@@ -530,23 +991,50 @@ function render() {
   if (!rows.length) $("list").replaceChildren(el("li", "empty", "没有符合条件的任务，请调整搜索或筛选条件。"));
 }
 
-function setView(v) {
-  view = v;
+// method: id of the single SOP to show as its own page (sop view only); backView: where its back button returns.
+let method = null, backView = null;
+function setView(v, m = null) {
+  if (m && view !== "sop") backView = view;
+  view = v; method = m;
   renderNav();
   render();
   window.scrollTo(0, 0);
 }
 
-function openDemo(d, focus) {
-  const m = d.metrics || {}, j = m.jerkPct || {}, f = d.flags || {};
-  const items = CATEGORIES.flatMap((c) => videoItems(d, c));
+// Category pages pass exactly their filtered playlist. Only the task directory offers category switching.
+function openDemo(d, items, groups = []) {
+  const m = d.metrics || {}, j = m.jerkPct || {};
+  const cat = items[0]?.cat || taskCategory(d);
+  const showVla = !cat || cat.key === "demo";
+  const switcher = el("div", "seg video-categories");
+  if (groups.length > 1) {
+    for (const group of groups) {
+      const radio = el("input");
+      radio.type = "radio"; radio.name = "playlist"; radio.checked = group === items;
+      radio.onchange = () => {
+        if (radio.checked) openDemo(d, group, groups);
+      };
+      switcher.append(el("label", "", radio, group[0].cat.label + " · " + group.length));
+    }
+  }
+  const methods = el("div", "tags");
   $("dlgTitle").textContent = d.name || NONE;
   const stage = el("div", "stage-player");
   const strip = el("div", "strip");
   function show(item) {
     for (const x of $("dlg").querySelectorAll("video")) x.pause();
-    $("dlgEyebrow").textContent = (item ? item.cat.label + " Demo · " : "") + d.id;
-    if (!item) { stage.replaceChildren(el("div", "empty", "这个任务还没有视频。")); return; }
+    $("dlgEyebrow").textContent = (cat ? categoryLabel(cat) + " · " : "") + d.id;
+    methods.replaceChildren(...(item?.opts || []).map(key => {
+      const link = el("a", "tag", OPT_LABELS[key] + " SOP");
+      link.href = "#sop-" + key;
+      return link;
+    }));
+    if (!item) {
+      const upload = el("a", "", "上传视频与指标 →");
+      upload.href = "manage.html?id=" + encodeURIComponent(d.id) + "#videos";
+      stage.replaceChildren(el("div", "empty", "这个任务还没有视频。", upload));
+      return;
+    }
     const video = el("video");
     video.controls = true; video.playsInline = true; video.preload = "metadata"; video.src = item.path;
     stage.replaceChildren(video, el("div", "now",
@@ -557,35 +1045,44 @@ function openDemo(d, focus) {
       el("span", "meta", item.name)));
     for (const b of strip.children) b.setAttribute("aria-current", String(b._item === item));
   }
-  for (const item of items) {
-    const b = el("button", "", thumb(item.path), el("span", "cap", item.cat.label + (item.opts.length ? " · " + item.opts.map((o) => OPT_LABELS[o]).join("+") : item.cat.opts.length ? " · 未优化" : "")));
+  for (const [index, item] of items.entries()) {
+    const b = el("button", "", thumb(item.path), el("span", "cap", item.cat.label + " · " + (index + 1) + (item.opts.length ? " · " + item.opts.map((o) => OPT_LABELS[o]).join("+") : item.cat.opts.length ? " · 未优化" : "")));
     b.type = "button"; b._item = item; b.onclick = () => show(item);
     strip.append(b);
   }
-  const sops = el("div", "tags", ...FLAGS.filter(([k]) => f[k] === true).map(([k, label]) => {
-    const a = el("a", "tag", label + " SOP"); a.href = "#sop-" + k; return a;
-  }));
+  for (const video of $("dlg").querySelectorAll("video")) video.pause();
+  const assets = el("div", "tags");
+  for (const group of cat ? [cat] : CATEGORIES) {
+    const link = el("a", "tag", "管理 " + group.label + " 资料 →");
+    link.href = "manage.html?id=" + encodeURIComponent(d.id) + "#" + group.assets;
+    link.style.cssText = "display:inline-block;margin-top:14px;padding:6px 12px;font-size:14px;text-decoration:none";
+    assets.append(link);
+  }
   $("dlgBody").replaceChildren(
+    groups.length > 1 ? switcher : "",
     stage,
-    items.length > 1 ? el("h4", "", `此任务全部视频（${items.length}）`) : "",
+    items.length > 1 ? el("h4", "", `${cat.label} 视频（${items.length}）`) : "",
     items.length > 1 ? strip : "",
+    assets,
     d.descriptionZh || d.descriptionEn ? el("h4", "", "任务描述") : "",
     d.descriptionZh ? el("p", "desc-text", d.descriptionZh) : "",
     d.descriptionEn ? el("p", "none", d.descriptionEn) : "",
     el("h4", "", "任务指标"),
     kv([
-      ["模型", text(d.model)],
+      ...(showVla ? [["模型", text(d.model)]] : []),
       ["负责人", text((d.owners || []).join("、"))],
       ["机器", text((d.machines || []).join("、"))],
-      ["阶段", text((d.stage || []).join("、"))],
-      ...CATEGORIES.map((c) => [c.label + " 成功率", metric(m[c.metric], "%")]),
-      ["平均完成时间", metric(m.completionSeconds, " 秒")],
-      ["Jerk RMS / P95 / Peak", el("span", "", metric(j.rms, "%"), " / ", metric(j.p95, "%"), " / ", metric(j.peak, "%"))],
-      ...FLAGS.map(([k, label]) => [label, f[k] === true ? "是" : f[k] === false ? "否" : el("span", "none", NONE)]),
-      ["优化方法 SOP", sops.children.length ? sops : el("span", "none", "无")],
+      ...(cat ? [cat] : CATEGORIES).map(c => [c.label + " 成功率", metric(m[c.metric], "%")]),
+      ...(showVla ? [
+        ["阶段", text((d.stage || []).join("、"))],
+        ["平均完成时间", metric(m.completionSeconds, " 秒")],
+        ["Jerk RMS / P95 / Peak", el("span", "", metric(j.rms, "%"), " / ", metric(j.p95, "%"), " / ", metric(j.peak, "%"))],
+      ] : []),
+      ...(items.some(i => i.opts.length) ? [["当前视频 SOP", methods]] : []),
     ]));
-  show(focus || items[0]);
-  $("dlg").showModal();
+  show(items[0]);
+  if (!$("dlg").open) $("dlg").showModal();
+  else switcher.querySelector("input:checked")?.focus();
   $("dlg").scrollTop = 0;
 }
 
@@ -631,13 +1128,11 @@ function openMethod(hash) {
   const target = document.getElementById(hash.slice(1));
   if (!target || (target !== $("sop-library") && !target.classList.contains("method"))) return;
   if ($("dlg").open) $("dlg").close();
-  if (view !== "sop") setView("sop");
-  target.open = true;
-  if (target.scrollIntoView) target.scrollIntoView();
+  setView("sop", target === $("sop-library") ? null : target.id);
 }
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href^='#sop-']");
-  if (link) openMethod(link.hash);
+  if (link) { event.preventDefault(); openMethod(link.hash); }  // stay at the top of the method page
 });
 // #demo, #codePolicy, #guide, #tasks, #sop open that sidebar view (used by links from manage.html).
 function openHash() {
